@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KN VOCAB — أداة للحفظ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'Cairo', 'sans-serif'],
+            english: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            void: {
+              950: '#07060B',
+              900: '#0D0B14',
+              850: '#131020',
+              800: '#19152B',
+            },
+            royal: {
+              400: '#A78BFA',
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+      background-color: #07060B;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .font-en {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      direction: ltr;
+    }
+
+    /* ==================== AMBIENT BACKGROUND & GRID ==================== */
+    .bg-grid-pattern {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+    }
+
+    @keyframes floatOrbOne {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-40px, 30px) scale(1.12); }
+    }
+    @keyframes floatOrbTwo {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(45px, -35px) scale(1.15); }
+    }
+    .orb-1 {
+      animation: floatOrbOne 14s ease-in-out infinite;
+    }
+    .orb-2 {
+      animation: floatOrbTwo 18s ease-in-out infinite;
+    }
+
+    /* ==================== GLASSMORPHISM & GLOW CARDS ==================== */
+    .glass-panel {
+      background: rgba(13, 11, 20, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(139, 92, 246, 0.18);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), 0 0 25px -10px rgba(139, 92, 246, 0.15);
+    }
+
+    .glass-card-interactive {
+      background: rgba(19, 16, 32, 0.75);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-card-interactive:hover {
+      border-color: #8B5CF6;
+      background: rgba(25, 21, 43, 0.92);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px -8px rgba(139, 92, 246, 0.32);
+    }
+
+    /* ==================== SHINE BUTTON EFFECT ==================== */
+    .btn-purple-glow {
+      background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+      box-shadow: 0 4px 20px -2px rgba(139, 92, 246, 0.45);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .btn-purple-glow:hover {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      box-shadow: 0 8px 28px -2px rgba(168, 85, 247, 0.65);
+      transform: translateY(-1px);
+    }
+    .btn-purple-glow:active {
+      transform: translateY(1px) scale(0.99);
+    }
+    .btn-purple-glow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-25deg);
+      transition: 0.6s;
+    }
+    .btn-purple-glow:hover::after {
+      left: 130%;
+    }
+
+    /* ==================== 3D FLASHCARD FLIP ==================== */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .card-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* ==================== VIEW TRANSITIONS ==================== */
+    @keyframes viewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .view-animate {
+      animation: viewReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ==================== AUDIO VISUALIZER PULSE ==================== */
+    @keyframes audioPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5); }
+      50% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
+    }
+    .is-speaking {
+      animation: audioPulse 0.7s ease-in-out infinite;
+      border-color: #A855F7 !important;
+      color: #E9D5FF !important;
+      background-color: rgba(139, 92, 246, 0.3) !important;
+    }
+
+    /* Equalizer Bars inside Audio Indicator */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      background-color: #A855F7;
+      border-radius: 99px;
+    }
+    .speaking-active .eq-bar:nth-child(1) { animation: eqBar 0.45s ease-in-out infinite; }
+    .speaking-active .eq-bar:nth-child(2) { animation: eqBar 0.45s ease-in-out 0.15s infinite; }
+    .speaking-active .eq-bar:nth-child(3) { animation: eqBar 0.45s ease-in-out 0.3s infinite; }
+
+    /* ==================== CONFETTI PARTICLES ==================== */
+    @keyframes particleBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(360deg);
+      }
+    }
+    .purple-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 3px;
+      animation: particleBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07060B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E244D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7C3AED;
+    }
+  </style>
+</head>
+<body class="bg-[#07060B] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-purple-600/40 selection:text-purple-100 relative">
+
+  <!-- Ambient Moving Purple Glow Orbs & Grid -->
+  <div class="fixed inset-0 bg-grid-pattern pointer-events-none z-0"></div>
+  <div class="fixed -top-32 -right-24 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] pointer-events-none orb-1 z-0"></div>
+  <div class="fixed -bottom-32 -left-24 w-[28rem] h-[28rem] bg-violet-700/20 rounded-full blur-[130px] pointer-events-none orb-2 z-0"></div>
+
+  <!-- Toast Notification Bar -->
+  <div id="toast-root" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#07060B]/80 backdrop-blur-xl border-b border-purple-500/20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Brand Monogram + Wordmark -->
+      <button onclick="goHome()" class="flex items-center gap-3 text-right focus:outline-none group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-violet-700 text-white flex items-center justify-center font-en font-extrabold text-sm tracking-wider shadow-[0_0_20px_rgba(139,92,246,0.5)] group-hover:scale-105 transition">
+          KN
+        </div>
+        <div class="flex flex-col">
+          <span class="font-en font-extrabold text-base tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent leading-none">
+            KN VOCAB
+          </span>
+          <span class="text-[11px] font-medium text-purple-300/70 mt-1">
+            أداة للحفظ
+          </span>
+        </div>
+      </button>
+
+      <!-- Center Navigation Tabs -->
+      <nav class="hidden md:flex items-center bg-[#131020]/90 p-1 rounded-xl border border-purple-500/20">
+        <button id="nav-tab-home" onclick="goHome()" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition bg-purple-600/25 text-white border border-purple-500/40 shadow-xs">
+          الرئيسية
+        </button>
+        <button id="nav-tab-progress" onclick="showView('progress')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-2">
+          <span>إنجازاتي</span>
+          <span id="nav-mastery-pill" class="font-en text-xs px-1.5 py-0.5 rounded-md bg-purple-950/90 text-purple-300 border border-purple-500/40 font-bold">0%</span>
+        </button>
+        <button id="nav-tab-about" onclick="showView('about')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white">
+          عن الموقع
+        </button>
+      </nav>
+
+      <!-- Right Controls: Notification Bell + Live Audio Visualizer + User Badge -->
+      <div class="flex items-center gap-2.5">
+        <!-- Quick Notification Status Button -->
+        <button
+          type="button"
+          onclick="showNotificationPermissionModal()"
+          title="إعدادات تذكير المراجعة"
+          class="w-9 h-9 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/25 text-purple-300 flex items-center justify-center transition relative"
+        >
+          <svg class="w-4 h-4 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span id="header-notif-dot" class="w-2 h-2 rounded-full bg-purple-400 absolute top-1.5 right-1.5"></span>
+        </button>
+
+        <!-- Mini Audio Equalizer Indicator -->
+        <div id="global-eq" class="hidden sm:flex items-end gap-0.5 h-5 px-2.5 py-1 rounded-lg bg-[#131020] border border-purple-500/20" title="حالة الصوت">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+
+        <!-- User Name Badge -->
+        <button
+          id="header-user-badge"
+          onclick="editUserName()"
+          title="اضغط لتعديل الاسم"
+          class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/50 border border-purple-500/30 text-xs sm:text-sm font-semibold text-purple-300 hover:bg-purple-900/50 hover:border-purple-400 transition"
+        >
+          <svg class="w-4 h-4 stroke-[1.75] text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span id="header-user-name"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden border-t border-purple-500/15 px-4 py-2 flex items-center justify-around bg-[#0D0B14]/95 text-xs font-semibold">
+      <button id="mob-tab-home" onclick="goHome()" class="py-1 px-3 rounded-lg text-purple-300 bg-purple-600/20 border border-purple-500/30">
+        الرئيسية
+      </button>
+      <button id="mob-tab-progress" onclick="showView('progress')" class="py-1 px-3 rounded-lg text-slate-400 flex items-center gap-1.5">
+        <span>إنجازاتي</span>
+        <span id="mob-mastery-pill" class="font-en text-[11px] font-bold text-purple-400">0%</span>
+      </button>
+      <button id="mob-tab-about" onclick="showView('about')" class="py-1 px-3 rounded-lg text-slate-400">
+        عن الموقع
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== ENTRY NOTIFICATION PERMISSION BANNER ==================== -->
+  <div id="entry-notif-banner" class="hidden relative z-30 bg-gradient-to-r from-purple-950/90 via-[#17112B]/95 to-purple-950/90 border-b border-purple-500/30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-purple-600/25 border border-purple-400/40 text-purple-300 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+          <svg class="w-5 h-5 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+        </div>
+        <div class="text-xs sm:text-sm">
+          <p class="font-bold text-white">
+            فعّل الإشعارات عشان نفكرك تراجع اللي حفظته!
+          </p>
+          <p class="text-purple-200/80 mt-0.5">
+            المرة الأولى <span class="font-bold text-purple-300">بعد 12 ساعة</span>، المرة الثانية <span class="font-bold text-purple-300">بعد 3 أيام</span>، والمرة الثالثة <span class="font-bold text-purple-300">بعد أسبوع</span>.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <button
+          type="button"
+          onclick="requestNotificationPermissionWithBanner(false)"
+          class="px-4 py-2 rounded-xl btn-purple-glow text-white font-bold text-xs"
+        >
+          السماح بالإشعارات
+        </button>
+        <button
+          type="button"
+          onclick="dismissNotificationPermissionModal()"
+          class="px-3 py-2 rounded-xl bg-[#131020] hover:bg-purple-950/60 border border-purple-500/25 text-slate-300 font-semibold text-xs transition"
+        >
+          إخفاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="relative z-10 flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+
+    <!-- ==================== VIEW 1: WELCOME (NAME ENTRY) ==================== -->
+    <section id="view-welcome" class="view-animate max-w-lg mx-auto w-full">
+      <div class="glass-panel rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle top glow line -->
+        <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse"></span>
+          <span class="font-en font-bold">KN VOCAB</span>
+          <span>•</span>
+          <span>أداة للحفظ</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-2">
+          أهلاً يا...
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base mb-8 leading-relaxed">
+          أداة هتساعدني وهتساعدك في الحفظ — اكتب اسمك عشان نجهزلك خطة حفظ ومراجعة مخصصة ليك.
+        </p>
+
+        <form onsubmit="submitUserName(event)" class="space-y-5">
+          <div>
+            <label for="input-username" class="block text-xs font-semibold text-purple-300/80 mb-2">
+              الاسم الأول أو اللقب
+            </label>
+            <input
+              type="text"
+              id="input-username"
+              placeholder="مثال: كريم"
+              required
+              autocomplete="off"
+              class="w-full px-4 py-3.5 rounded-xl bg-[#07060B]/90 border border-purple-500/25 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none text-lg font-bold text-white placeholder-slate-600 transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-xl btn-purple-glow text-white font-bold text-base flex items-center justify-center gap-2"
+          >
+            <span>متابعة</span>
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MODE SELECTION (WORDS vs SENTENCES) ==================== -->
+    <section id="view-mode" class="hidden view-animate max-w-2xl mx-auto w-full">
+      <div class="mb-8">
+        <span class="text-xs font-semibold text-purple-400 uppercase tracking-wider block mb-2">
+          الخطوة 1 من 3
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          أهلاً يا <span class="user-name-label bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent"></span>، محتاج تحفظ إيه النهاردة؟
+        </h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-1.5">
+          اختار نوع المحتوى عشان نحددلك أنسب طريقة تدريب وتثبيت في الذاكرة.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Card 1: Words -->
+        <button
+          onclick="chooseMode('words')"
+          class="group text-right glass-card-interactive rounded-2xl p-6 flex flex-col justify-between"
+        >
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-11 h-11 rounded-xl bg-purple-950/80 border border-purple-500/30 text-purple-400 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transition">
+              <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h6"/>
+              </svg>
+            </div>
+            <span class="text-xs font-semibold text-purple-300 bg-purple-950/60 px-2.5 py-1 rounded-md border border-purple-500/20">
+              بطاقات + اختيارات
+            </span>
+          </div>
+
+          <div>
+            <div class="flex items-baseline justify-between gap-2 mb-1.5">
+              <h3 class="text-xl font-bold text-white group-hover:text-purple-300 transition">
+                كلمات
+              </h3>
+              <span class="font-en text-xs font-semibold text-purple-400/70">Words</span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              لحفظ المفردات بالبطاقات الذكية (Flashcards) أو الاختيار من متعدد مع النطق الصحيح.
+            </p>
+          </div>
+        </button>
+
+        <!-- Card 2: Sentences -->
+        <button
+          onclick="chooseMode('sentences')"
+          class="group text-right glass-card-interactive rounded-2xl p-6 flex flex-col justify-between"
+        >
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-11 h-11 rounded-xl bg-purple-950/80 border border-purple-500/30 text-purple-400 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transition">
+              <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h6"/>
+              </svg>
+            </div>
+            <span class="text-xs font-semibold text-purple-300 bg-purple-950/60 px-2.5 py-1 rounded-md border border-purple-500/20">
+              ترتيب ونطق تفاعلي
+            </span>
+          </div>
+
+          <div>
+            <div class="flex items-baseline justify-between gap-2 mb-1.5">
+              <h3 class="text-xl font-bold text-white group-hover:text-purple-300 transition">
+                جمل
+              </h3>
+              <span class="font-en text-xs font-semibold text-purple-400/70">Sentences</span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              للتدريب على تكوين الجمل وترتيبها باللغتين مع نطق كل كلمة تضغط عليها فوراً.
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Mistakes Shortcut Banner -->
+      <div id="mode-mistakes-card" class="hidden mt-6 glass-panel border-rose-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-rose-950/70 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white">
+              عندك <span id="mode-mistakes-count" class="font-en text-rose-400">0</span> عناصر محتاجة مراجعة
+            </p>
+            <p class="text-xs text-slate-400 mt-0.5">
+              تقدر تراجع أخطاءك السابقة وتثبتها دلوقتي.
+            </p>
+          </div>
+        </div>
+        <button
+          onclick="launchMistakesSession()"
+          class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition shrink-0 shadow-[0_0_20px_rgba(244,63,94,0.3)]"
+        >
+          اختبرني في غلطاتي
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: COUNT SELECTION ==================== -->
+    <section id="view-count" class="hidden view-animate max-w-lg mx-auto w-full">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8">
+        <button onclick="showView('mode')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300/70 hover:text-white mb-6 transition">
+          <svg class="w-4 h-4 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+          <span>رجوع لاختيار النوع</span>
+        </button>
+
+        <span class="text-xs font-semibold text-purple-400 block mb-1.5">
+          الخطوة 2 من 3
+        </span>
+        <h2 id="count-heading" class="text-2xl font-bold text-white mb-2">
+          كام كلمة؟
+        </h2>
+        <p class="text-sm text-slate-400 mb-6">
+          اختار عدد مناسب لجلستك الحالية عشان تركز وتتقنهم بالكامل.
+        </p>
+
+        <!-- Preset Pills -->
+        <div class="grid grid-cols-4 gap-2.5 mb-5">
+          <button type="button" onclick="applyPresetCount(3)" class="preset-pill py-2.5 rounded-xl border border-purple-500/25 bg-[#131020] hover:border-purple-500 hover:bg-purple-950/60 font-en font-bold text-sm text-white transition">3</button>
+          <button type="button" onclick="applyPresetCount(5)" class="preset-pill py-2.5 rounded-xl border border-purple-500/25 bg-[#131020] hover:border-purple-500 hover:bg-purple-950/60 font-en font-bold text-sm text-white transition">5</button>
+          <button type="button" onclick="applyPresetCount(10)" class="preset-pill py-2.5 rounded-xl border border-purple-500/25 bg-[#131020] hover:border-purple-500 hover:bg-purple-950/60 font-en font-bold text-sm text-white transition">10</button>
+          <button type="button" onclick="applyPresetCount(15)" class="preset-pill py-2.5 rounded-xl border border-purple-500/25 bg-[#131020] hover:border-purple-500 hover:bg-purple-950/60 font-en font-bold text-sm text-white transition">15</button>
+        </div>
+
+        <form onsubmit="submitCount(event)" class="space-y-5">
+          <div>
+            <label for="input-count" class="block text-xs font-semibold text-purple-300/80 mb-2">
+              أو اكتب عدد مخصص (من 1 إلى 30)
+            </label>
+            <input
+              type="number"
+              id="input-count"
+              min="1"
+              max="30"
+              value="5"
+              required
+              class="w-full px-4 py-3 rounded-xl bg-[#07060B] border border-purple-500/25 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none font-en text-2xl font-bold text-center text-white transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-xl btn-purple-glow text-white font-bold text-base flex items-center justify-center gap-2"
+          >
+            <span>التالي: إدخال المحتوى</span>
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: DATA ENTRY + TRANSLATION + PRONUNCIATION ==================== -->
+    <section id="view-entry" class="hidden view-animate w-full">
+      <div class="glass-panel rounded-2xl p-5 sm:p-8">
+        
+        <!-- Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-purple-500/20">
+          <div>
+            <button onclick="showView('count')" class="inline-flex items-center gap-1 text-xs font-semibold text-purple-300/70 hover:text-white mb-1.5 transition">
+              <svg class="w-3.5 h-3.5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+              <span>تعديل العدد</span>
+            </button>
+            <h2 id="entry-title" class="text-xl sm:text-2xl font-bold text-white">
+              اكتب الكلمات ومعناها بالعربي
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <button
+              type="button"
+              onclick="populateSampleItems()"
+              class="px-3.5 py-2 rounded-xl bg-[#131020] hover:bg-purple-950/60 border border-purple-500/25 text-xs font-semibold text-slate-200 transition"
+            >
+              مثال جاهز للتجربة
+            </button>
+            <button
+              type="button"
+              onclick="translateAllRows()"
+              class="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/40 text-xs font-semibold text-purple-300 transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+              </svg>
+              <span>ترجمة الكل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rows Container -->
+        <form onsubmit="submitEntryItems(event)" class="space-y-4">
+          <div id="entry-list" class="space-y-3 max-h-[56vh] overflow-y-auto pl-1">
+            <!-- Rows injected via JS -->
+          </div>
+
+          <div class="pt-5 border-t border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">
+              اضغط على أيقونة السماعة لسماع النطق الإنجليزي، أو زر "ترجم" للترجمة الفورية.
+            </p>
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-xl btn-purple-glow text-white font-bold text-base flex items-center justify-center gap-2 shrink-0"
+            >
+              <span>ابدأ الحفظ دلوقتي</span>
+              <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5A: WORDS STUDY MODE SELECTOR ==================== -->
+    <section id="view-words-selector" class="hidden view-animate max-w-2xl mx-auto w-full">
+      <div class="mb-6">
+        <button onclick="showView('entry')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300/70 hover:text-white mb-3 transition">
+          <svg class="w-4 h-4 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+          <span>تعديل الكلمات</span>
+        </button>
+        <h2 class="text-2xl font-bold text-white">
+          اختار طريقة حفظ الكلمات
+        </h2>
+        <p class="text-sm text-slate-400 mt-1">
+          تقدر تبدل بين الطريقتين في أي وقت أثناء الجلسة.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button
+          onclick="startWordSession('flashcards')"
+          class="group text-right glass-card-interactive rounded-2xl p-6"
+        >
+          <div class="w-11 h-11 rounded-xl bg-purple-950/80 border border-purple-500/30 text-purple-400 flex items-center justify-center mb-5 group-hover:bg-purple-600 group-hover:text-white transition">
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M8 10h8"/><path d="M8 14h4"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-1">بطاقات المراجعة</h3>
+          <span class="font-en text-xs font-semibold text-purple-400 block mb-2">Flashcards</span>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            اقلب البطاقة لاختبار تذكرك للمعنى، وحدد إذا كنت عرفتها أو محتاج تراجعها.
+          </p>
+        </button>
+
+        <button
+          onclick="startWordSession('mcq')"
+          class="group text-right glass-card-interactive rounded-2xl p-6"
+        >
+          <div class="w-11 h-11 rounded-xl bg-purple-950/80 border border-purple-500/30 text-purple-400 flex items-center justify-center mb-5 group-hover:bg-purple-600 group-hover:text-white transition">
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-1">اختيار من متعدد</h3>
+          <span class="font-en text-xs font-semibold text-purple-400 block mb-2">Multiple Choice</span>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            اختبر سرعتك في اختيار الترجمة الصحيحة من بين 4 اختيارات لكل كلمة.
+          </p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5B: ACTIVE WORDS PRACTICE ==================== -->
+    <section id="view-words-practice" class="hidden view-animate max-w-xl mx-auto w-full">
+      <!-- Top Session Bar -->
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <button onclick="finishSessionEarly()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+          إنهاء الجلسة
+        </button>
+
+        <!-- Mode Switcher Pill -->
+        <div class="flex items-center bg-[#131020] p-1 rounded-xl border border-purple-500/25 text-xs font-semibold">
+          <button id="btn-mode-fc" onclick="switchWordSubMode('flashcards')" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white shadow-xs transition">
+            بطاقات المراجعة
+          </button>
+          <button id="btn-mode-mcq" onclick="switchWordSubMode('mcq')" class="px-3 py-1.5 rounded-lg text-slate-400 transition">
+            اختيار من متعدد
+          </button>
+        </div>
+
+        <span id="words-counter" class="font-en text-xs font-bold text-purple-300">
+          1 / 5
+        </span>
+      </div>
+
+      <!-- Thin Glowing Progress Bar -->
+      <div class="w-full h-1.5 bg-[#131020] rounded-full overflow-hidden mb-6 border border-purple-500/15">
+        <div id="words-progress-fill" class="h-full bg-gradient-to-r from-purple-600 to-fuchsia-500 shadow-[0_0_12px_#A855F7] transition-all duration-300" style="width: 20%"></div>
+      </div>
+
+      <!-- SUB-VIEW 1: FLASHCARD -->
+      <div id="panel-flashcards" class="space-y-5">
+        <div class="perspective-1200 w-full h-72 sm:h-80 cursor-pointer select-none" onclick="toggleFlashcardFlip()">
+          <div id="flashcard-body" class="card-inner relative w-full h-full">
+            
+            <!-- Card Front (English) -->
+            <div class="card-face absolute inset-0 glass-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:border-purple-500/50 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-en text-[11px] font-bold uppercase tracking-wider text-purple-400">
+                  ENGLISH
+                </span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); speakActiveWord(this)"
+                  aria-label="نطق الكلمة"
+                  class="w-10 h-10 rounded-xl bg-[#131020] border border-purple-500/30 hover:border-purple-400 text-purple-300 flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="text-center my-auto px-2">
+                <h3 id="fc-front-word" class="font-en text-3xl sm:text-4xl font-extrabold text-white tracking-tight break-words drop-shadow-[0_0_15px_rgba(168,85,247,0.25)]">
+                  Resilience
+                </h3>
+              </div>
+
+              <div class="text-center">
+                <span class="text-xs font-medium text-purple-300/60">
+                  اضغط على البطاقة لإظهار المعنى
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Back (Arabic) -->
+            <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-[#19132E] to-[#0D0B14] border-2 border-purple-500 rounded-2xl p-6 sm:p-8 shadow-[0_0_35px_rgba(139,92,246,0.3)] flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-purple-300">
+                  المعنى بالعربي
+                </span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); speakActiveWord(this)"
+                  aria-label="إعادة النطق"
+                  class="w-10 h-10 rounded-xl bg-purple-600/25 border border-purple-400/50 text-purple-200 flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="text-center my-auto px-2">
+                <h3 id="fc-back-meaning" class="text-3xl sm:text-4xl font-bold text-white mb-2">
+                  المرونة والقدرة على التكيف
+                </h3>
+                <p id="fc-back-sub" class="font-en text-sm font-medium text-purple-300/80">
+                  Resilience
+                </p>
+              </div>
+
+              <div class="text-center">
+                <span class="text-xs font-medium text-purple-300/60">
+                  قيم حفظك للكلمة من الأزرار بالأسفل
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tactile Action Buttons: عرفتها / معرفتهاش -->
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="submitWordEvaluation(false)"
+            class="py-3.5 px-4 rounded-xl bg-[#131020] border border-rose-500/30 hover:border-rose-500 hover:bg-rose-950/40 text-rose-400 font-bold text-base transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+            <span>معرفتهاش</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="submitWordEvaluation(true, event)"
+            class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base transition flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+          >
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            <span>عرفتها</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: MULTIPLE CHOICE -->
+      <div id="panel-mcq" class="hidden">
+        <div class="glass-panel rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6">
+            <span class="text-xs font-semibold text-purple-300/80">
+              اختار الترجمة الصحيحة
+            </span>
+            <button
+              type="button"
+              onclick="speakActiveWord(this)"
+              class="w-10 h-10 rounded-xl bg-[#131020] border border-purple-500/30 hover:border-purple-400 text-purple-300 flex items-center justify-center transition"
+            >
+              <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+
+          <h3 id="mcq-question-word" class="font-en text-3xl sm:text-4xl font-extrabold text-white text-center mb-8">
+            Opportunity
+          </h3>
+
+          <div id="mcq-choices-list" class="space-y-2.5">
+            <!-- 4 Option Buttons injected here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5C: SENTENCES WORD-ORDERING WORKOUT ==================== -->
+    <section id="view-sentences-practice" class="hidden view-animate max-w-2xl mx-auto w-full">
+      <!-- Top Session Bar -->
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <button onclick="finishSessionEarly()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+          إنهاء الجلسة
+        </button>
+
+        <span id="sentence-stage-label" class="px-3 py-1 rounded-lg bg-purple-950/80 border border-purple-500/35 text-xs font-bold text-purple-300">
+          المرحلة 1: ترتيب الجملة بالإنجليزية
+        </span>
+
+        <span id="sentences-counter" class="font-en text-xs font-bold text-purple-300">
+          1 / 3
+        </span>
+      </div>
+
+      <!-- Thin Glowing Progress Bar -->
+      <div class="w-full h-1.5 bg-[#131020] rounded-full overflow-hidden mb-6 border border-purple-500/15">
+        <div id="sentences-progress-fill" class="h-full bg-gradient-to-r from-purple-600 to-fuchsia-500 shadow-[0_0_12px_#A855F7] transition-all duration-300" style="width: 25%"></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-6 sm:p-8">
+        
+        <!-- Target Prompt Header -->
+        <div class="pb-5 mb-6 border-b border-purple-500/20 flex items-start justify-between gap-4">
+          <div>
+            <span id="sentence-instruction" class="text-xs font-semibold text-purple-300/80 block mb-1.5">
+              رتب الكلمات الإنجليزية لتكوين ترجمة الجملة التالية:
+            </span>
+            <h3 id="sentence-target-prompt" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+              الممارسة المستمرة تصنع الإتقان
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            onclick="speakTargetSentence(this)"
+            title="استمع للجملة الإنجليزية"
+            class="w-10 h-10 rounded-xl bg-[#131020] border border-purple-500/30 hover:border-purple-400 text-purple-300 flex items-center justify-center shrink-0 transition"
+          >
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Answer Drop Zone -->
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-semibold text-purple-300/80">إجابتك:</span>
+          <button type="button" onclick="clearSentenceSelection()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+            مسح
+          </button>
+        </div>
+        <div
+          id="sentence-dropzone"
+          class="min-h-[68px] p-3.5 rounded-xl bg-[#07060B]/85 border border-dashed border-purple-500/35 flex flex-wrap gap-2 items-center mb-6 transition"
+        >
+          <!-- Selected Word Pills -->
+        </div>
+
+        <!-- Shuffled Word Bank -->
+        <div class="mb-6">
+          <span class="text-xs font-semibold text-slate-400 block mb-2.5">
+            اضغط على الكلمات بالترتيب الصحيح (يتم نطق كل كلمة عند الضغط عليها):
+          </span>
+          <div id="sentence-wordbank" class="flex flex-wrap gap-2 min-h-[52px]">
+            <!-- Shuffled Word Pills -->
+          </div>
+        </div>
+
+        <!-- Feedback Alert (Hidden until checked) -->
+        <div id="sentence-result-banner" class="hidden rounded-xl p-4 mb-5 border text-sm"></div>
+
+        <!-- Primary Action Button -->
+        <div>
+          <button
+            id="btn-verify-sentence"
+            type="button"
+            onclick="verifySentenceOrder(event)"
+            class="w-full py-3.5 rounded-xl btn-purple-glow text-white font-bold text-base"
+          >
+            تحقق من الترتيب
+          </button>
+
+          <button
+            id="btn-advance-sentence"
+            type="button"
+            onclick="advanceSentenceStage()"
+            class="hidden w-full py-3.5 rounded-xl bg-white text-[#07060B] hover:bg-purple-100 font-bold text-base transition"
+          >
+            متابعة
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: SESSION SUMMARY & SELF-REVIEW ==================== -->
+    <section id="view-summary" class="hidden view-animate max-w-2xl mx-auto w-full">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8">
+        <div class="mb-6">
+          <span class="text-xs font-semibold text-emerald-400 block mb-1">اكتملت الجلسة</span>
+          <h2 class="text-2xl font-bold text-white">
+            ملخص تدريبك يا <span class="user-name-label text-purple-400"></span>
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            راجع كل عنصر وتأكد من تحديد حالته (عرفتها / معرفتهاش) لتحديث سجل إنجازاتك.
+          </p>
+        </div>
+
+        <!-- Clean Metric Row -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="p-4 rounded-xl bg-[#07060B]/80 border border-purple-500/20">
+            <span id="summary-mastered-num" class="font-en text-2xl font-extrabold text-emerald-400 block">0</span>
+            <span class="text-xs font-semibold text-slate-400">عرفتها</span>
+          </div>
+          <div class="p-4 rounded-xl bg-[#07060B]/80 border border-purple-500/20">
+            <span id="summary-mistake-num" class="font-en text-2xl font-extrabold text-rose-400 block">0</span>
+            <span class="text-xs font-semibold text-slate-400">معرفتهاش</span>
+          </div>
+          <div class="p-4 rounded-xl bg-[#07060B]/80 border border-purple-500/20">
+            <span id="summary-rate-num" class="font-en text-2xl font-extrabold text-purple-400 block">0%</span>
+            <span class="text-xs font-semibold text-slate-400">نسبة الإتقان</span>
+          </div>
+        </div>
+
+        <!-- Practiced Items Review List -->
+        <div class="mb-6">
+          <h3 class="text-xs font-bold text-purple-300/70 uppercase tracking-wider mb-3">
+            عناصر الجلسة
+          </h3>
+          <div id="summary-review-list" class="space-y-2.5 max-h-72 overflow-y-auto pl-1">
+            <!-- Items injected via JS -->
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            id="btn-summary-retest-mistakes"
+            onclick="launchMistakesSession()"
+            class="hidden flex-1 py-3.5 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition text-center"
+          >
+            اختبرني في غلطاتي
+          </button>
+          <button
+            onclick="showView('mode')"
+            class="flex-1 py-3.5 px-5 rounded-xl btn-purple-glow text-white font-bold text-sm text-center"
+          >
+            بدء جلسة جديدة
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: PROGRESS & MISTAKES DASHBOARD (إنجازاتي) ==================== -->
+    <section id="view-progress" class="hidden view-animate max-w-3xl mx-auto w-full">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-purple-500/20">
+          <div>
+            <h2 class="text-2xl font-bold text-white">
+              إنجازاتي ومستوى الحفظ
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              متابعة دقيقة لكل الكلمات والجمل اللي اتدربت عليها يا <span class="user-name-label font-semibold text-purple-300"></span>.
+            </p>
+          </div>
+
+          <button
+            id="btn-dashboard-mistakes"
+            onclick="launchMistakesSession()"
+            class="hidden px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shrink-0 shadow-[0_0_20px_rgba(244,63,94,0.3)]"
+          >
+            اختبرني في غلطاتي (<span id="dash-btn-mistake-count" class="font-en">0</span>)
+          </button>
+        </div>
+
+        <!-- 3 Clean Metrics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <!-- Total Mastered -->
+          <div class="p-5 rounded-xl bg-[#07060B]/85 border border-purple-500/20">
+            <span class="text-xs font-semibold text-slate-400 block mb-2">إجمالي المحفوظ</span>
+            <div class="flex items-baseline gap-2">
+              <span id="dash-mastered" class="font-en text-3xl font-extrabold text-emerald-400">0</span>
+              <span class="text-xs font-medium text-slate-500">عنصر</span>
+            </div>
+          </div>
+
+          <!-- Mastery Percentage -->
+          <div class="p-5 rounded-xl bg-[#07060B]/85 border border-purple-500/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-400">نسبة الحفظ</span>
+              <span id="dash-percentage" class="font-en text-xl font-extrabold text-purple-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-[#131020] rounded-full overflow-hidden mt-3">
+              <div id="dash-progress-bar" class="h-full bg-gradient-to-r from-purple-600 to-fuchsia-500 shadow-[0_0_10px_#A855F7] transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Mistakes Count -->
+          <div class="p-5 rounded-xl bg-[#07060B]/85 border border-purple-500/20">
+            <span class="text-xs font-semibold text-slate-400 block mb-2">محتاجة مراجعة</span>
+            <div class="flex items-baseline gap-2">
+              <span id="dash-mistakes" class="font-en text-3xl font-extrabold text-rose-400">0</span>
+              <span class="text-xs font-medium text-slate-500">عنصر</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Items List -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold text-purple-300/70 uppercase tracking-wider">
+              سجل الكلمات والجمل المحفوظة (<span id="dash-total-items" class="font-en">0</span>)
+            </h3>
+            <button onclick="resetAllProgress()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+              مسح السجل بالكامل
+            </button>
+          </div>
+
+          <div id="dash-items-container" class="space-y-2.5 max-h-80 overflow-y-auto pl-1">
+            <!-- History items rendered here -->
+          </div>
+        </div>
+
+        <!-- Spaced Repetition Reminders Schedule (12h, 3d, 1w) -->
+        <div id="reminders-section" class="mt-7 pt-6 border-t border-purple-500/20">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">
+                جدول إشعارات التذكير بالمراجعة
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                المراجعة بتيجي بعد <span class="text-purple-300 font-semibold">12 ساعة</span>، وبعد <span class="text-purple-300 font-semibold">3 أيام</span>، وبعد <span class="text-purple-300 font-semibold">أسبوع</span>.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <button
+                type="button"
+                onclick="requestNotificationPermissionWithBanner(true)"
+                class="px-3 py-2 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/30 text-xs font-bold text-purple-200 transition"
+              >
+                حالة الإشعارات: <span id="notif-permission-status" class="text-purple-400">جاري الفحص</span>
+              </button>
+              <button
+                type="button"
+                onclick="triggerTestNotification()"
+                class="px-3.5 py-2 rounded-xl btn-purple-glow text-xs font-bold text-white transition"
+              >
+                اختبار إشعار الآن
+              </button>
+            </div>
+          </div>
+
+          <div id="reminders-list" class="space-y-2.5 max-h-64 overflow-y-auto pl-1">
+            <!-- Scheduled reminders rendered here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: ABOUT WEBSITE (عن الموقع) ==================== -->
+    <section id="view-about" class="hidden view-animate max-w-2xl mx-auto w-full">
+      <div class="glass-panel rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-violet-700 text-white flex items-center justify-center font-en font-extrabold text-base shadow-[0_0_20px_rgba(139,92,246,0.45)]">
+            KN
+          </div>
+          <div>
+            <h2 class="font-en text-xl font-extrabold text-white leading-none">KN VOCAB</h2>
+            <span class="text-xs text-purple-300/80">أداة للحفظ</span>
+          </div>
+        </div>
+
+        <p class="text-white text-base sm:text-lg font-medium leading-relaxed mb-4">
+          أداة هتساعدني وهتساعدك في الحفظ
+        </p>
+        <p class="text-sm text-slate-400 leading-relaxed mb-8">
+          تعتمد الأداة على التفاعل العملي من خلال بطاقات المراجعة، الاختيار من متعدد، وترتيب الجمل باللغتين مع نطق كل كلمة لحظياً، بالإضافة إلى نظام تذكير بالمراجعة بعد 12 ساعة، 3 أيام، وأسبوع.
+        </p>
+
+        <!-- Clean Developer Signature Badge -->
+        <div class="p-5 rounded-xl bg-[#07060B]/90 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+          <div>
+            <span class="text-xs font-semibold text-slate-400 block mb-1">
+              تصميم وتطوير الأداة
+            </span>
+            <span class="font-en text-lg sm:text-xl font-extrabold bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent tracking-tight">
+              Dev / Karim Nasr
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/35 font-en text-xs font-bold text-purple-300 self-start sm:self-center">
+            Lead Developer
+          </span>
+        </div>
+
+        <div class="flex justify-end">
+          <button
+            onclick="goHome()"
+            class="px-6 py-3 rounded-xl btn-purple-glow text-white font-bold text-sm"
+          >
+            العودة للرئيسية
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Editorial Footer -->
+  <footer class="relative z-10 border-t border-purple-500/15 py-5 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span class="font-en font-semibold text-slate-400">KN VOCAB — أداة للحفظ</span>
+      <button onclick="showView('about')" class="font-en font-bold text-purple-300 hover:text-purple-200 transition">
+        Dev / Karim Nasr
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'kn_vocab_pro_v2';
+    const REMINDER_MILESTONES = [
+      { stage: 1, label: 'بعد 12 ساعة', delayMs: 12 * 60 * 60 * 1000 },
+      { stage: 2, label: 'بعد 3 أيام', delayMs: 3 * 24 * 60 * 60 * 1000 },
+      { stage: 3, label: 'بعد أسبوع', delayMs: 7 * 24 * 60 * 60 * 1000 }
+    ];
+
+    const state = {
+      userName: '',
+      mode: 'words',
+      count: 5,
+      sessionItems: [],
+      isMistakesWorkout: false,
+
+      // Words Practice
+      wordSubMode: 'flashcards',
+      wordIdx: 0,
+      cardFlipped: false,
+      mcqAnswered: false,
+
+      // Sentences Practice
+      sentenceIdx: 0,
+      sentenceStage: 'en',
+      selectedPills: [],
+      bankPills: [],
+      sentenceRoundPassed: true,
+
+      // Persistent History & Spaced Repetition Reminders
+      records: [],
+      reminders: [],
+      notifPromptDismissed: false
+    };
+
+    const LOCAL_DICTIONARY = {
+      'resilience': 'المرونة والقدرة على التكيف',
+      'opportunity': 'فرصة',
+      'consistency': 'الاستمرارية والثبات',
+      'ambition': 'طموح',
+      'achievement': 'إنجاز',
+      'confidence': 'الثقة بالنفس',
+      'knowledge': 'معرفة',
+      'determination': 'إصرار وعزيمة',
+      'courage': 'شجاعة',
+      'success': 'نجاح',
+      'challenge': 'تحدي',
+      'progress': 'تقدم',
+      'focus': 'تركيز',
+      'strategy': 'استراتيجية',
+      'skill': 'مهارة',
+      'practice makes perfect': 'الممارسة المستمرة تصنع الإتقان',
+      'never give up on your goals': 'لا تتخلى أبداً عن أهدافك',
+      'every day is a new opportunity': 'كل يوم هو فرصة جديدة',
+      'hard work always pays off': 'العمل الجاد يؤتي ثماره دائماً',
+      'consistency is the key to success': 'الاستمرارية هي مفتاح النجاح'
+    };
+
+    const ARABIC_DISTRACTORS = [
+      'الاستمرارية والثبات',
+      'فرصة جديدة',
+      'الثقة بالنفس',
+      'تحدي صعب',
+      'إنجاز كبير',
+      'القدرة على التركيز',
+      'معرفة واسعة',
+      'تخطيط دقيق',
+      'نجاح مستمر',
+      'مهارة أساسية'
+    ];
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedData();
+      syncUserUI();
+      refreshProgressMetrics();
+      renderRemindersSchedule();
+      updateNotificationPermissionUI();
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      if (state.userName) {
+        showView('mode');
+      } else {
+        showView('welcome');
+      }
+
+      // Prompt user immediately on entry for spaced-repetition notifications (12h, 3d, 1w)
+      promptNotificationPermissionOnEntry();
+      checkDueReminders();
+      setInterval(checkDueReminders, 60 * 1000);
+    });
+
+    function loadPersistedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          state.userName = data.userName || '';
+          state.records = Array.isArray(data.records) ? data.records : [];
+          state.reminders = Array.isArray(data.reminders) ? data.reminders : [];
+          state.notifPromptDismissed = Boolean(data.notifPromptDismissed);
+        }
+      } catch (err) {
+        console.error('Storage load error:', err);
+      }
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          userName: state.userName,
+          records: state.records,
+          reminders: state.reminders,
+          notifPromptDismissed: state.notifPromptDismissed
+        }));
+      } catch (err) {
+        console.error('Storage save error:', err);
+      }
+      refreshProgressMetrics();
+      renderRemindersSchedule();
+    }
+
+    // ==================== SPACED REPETITION NOTIFICATIONS (12H / 3D / 1W) ====================
+    function updateNotificationPermissionUI() {
+      const badge = document.getElementById('notif-permission-status');
+      const dot = document.getElementById('header-notif-dot');
+      const banner = document.getElementById('entry-notif-banner');
+
+      if (!('Notification' in window)) {
+        if (badge) {
+          badge.textContent = 'غير مدعومة';
+          badge.className = 'text-amber-400';
+        }
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        if (badge) {
+          badge.textContent = 'مفعلة';
+          badge.className = 'text-emerald-400';
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 absolute top-1.5 right-1.5';
+        if (banner) banner.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        if (badge) {
+          badge.textContent = 'مرفوضة من المتصفح';
+          badge.className = 'text-rose-400';
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 absolute top-1.5 right-1.5';
+        if (banner) banner.classList.add('hidden');
+      } else {
+        if (badge) {
+          badge.textContent = 'مطلوب إذن';
+          badge.className = 'text-purple-400';
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-purple-400 animate-ping absolute top-1.5 right-1.5';
+        if (banner && !state.notifPromptDismissed) {
+          banner.classList.remove('hidden');
+        }
+      }
+    }
+
+    function promptNotificationPermissionOnEntry() {
+      if (!('Notification' in window)) {
+        notify('المتصفح مش بيدعم إشعارات النظام، هنفكرك جوه الموقع بعد 12 ساعة، 3 أيام، وأسبوع.', 'neutral');
+        return;
+      }
+
+      updateNotificationPermissionUI();
+
+      if (Notification.permission === 'default' && !state.notifPromptDismissed) {
+        const banner = document.getElementById('entry-notif-banner');
+        if (banner) banner.classList.remove('hidden');
+        showNotificationPermissionModal();
+      }
+    }
+
+    function showNotificationPermissionModal() {
+      if (document.getElementById('notif-permission-modal')) return;
+
+      const modal = document.createElement('div');
+      modal.id = 'notif-permission-modal';
+      modal.className = 'fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 view-animate';
+      modal.innerHTML = `
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 sm:p-7 border border-purple-500/40 relative">
+          <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-purple-950/90 border border-purple-500/35 text-purple-300 mb-4">
+            تذكير ذكي بالمراجعة
+          </span>
+          <h3 class="text-xl font-bold text-white mb-2">
+            اسمح للموقع يبعتلك إشعارات عشان متنساش
+          </h3>
+          <p class="text-sm text-slate-300 leading-relaxed mb-4">
+            أداة هتساعدني وهتساعدك في الحفظ؛ هنفكرك باللي حفظته في المواعيد دي:
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-purple-200 bg-[#07060B]/85 p-4 rounded-xl border border-purple-500/20 mb-6">
+            <li class="flex items-center justify-between">
+              <span>المرة الأولى:</span>
+              <span class="font-bold text-purple-300">بعد 12 ساعة</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>المرة الثانية:</span>
+              <span class="font-bold text-purple-300">بعد 3 أيام</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>المرة الثالثة:</span>
+              <span class="font-bold text-purple-300">بعد أسبوع</span>
+            </li>
+          </ul>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onclick="requestNotificationPermissionWithBanner(false)"
+              class="flex-1 py-3 px-4 rounded-xl btn-purple-glow text-white font-bold text-sm"
+            >
+              السماح بالإشعارات
+            </button>
+            <button
+              type="button"
+              onclick="dismissNotificationPermissionModal()"
+              class="py-3 px-4 rounded-xl bg-[#131020] hover:bg-purple-950/50 border border-purple-500/25 text-slate-300 font-semibold text-sm transition"
+            >
+              لاحقاً
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function dismissNotificationPermissionModal() {
+      state.notifPromptDismissed = true;
+      persistData();
+      const modal = document.getElementById('notif-permission-modal');
+      if (modal) modal.remove();
+      const banner = document.getElementById('entry-notif-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    async function requestNotificationPermissionWithBanner(manualTrigger = false) {
+      const modal = document.getElementById('notif-permission-modal');
+      if (modal) modal.remove();
+
+      if (!('Notification' in window)) {
+        updateNotificationPermissionUI();
+        notify('متصفحك لا يدعم إشعارات سطح المكتب، وسنذكرك داخل الموقع في المواعيد المحددة.', 'neutral');
+        return;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted' || permission === 'denied') {
+          state.notifPromptDismissed = true;
+          persistData();
+        }
+        updateNotificationPermissionUI();
+
+        if (permission === 'granted') {
+          notify('تمام! تم تفعيل الإشعارات للتذكير بعد 12 ساعة، 3 أيام، وأسبوع.', 'success');
+          new Notification('KN VOCAB — أداة للحفظ', {
+            body: 'هنفكرك تراجع اللي حفظته بعد 12 ساعة، 3 أيام، وبعد أسبوع.',
+            dir: 'rtl',
+            lang: 'ar'
+          });
+        } else if (permission === 'denied') {
+          notify('تم رفض الإشعارات من المتصفح، يمكنك تفعيلها من إعدادات المتصفح أو متابعة التذكيرات هنا.', 'error');
+        } else if (manualTrigger) {
+          notify('لم يتم تحديد الإذن بعد.', 'neutral');
+        }
+      } catch (err) {
+        console.error('Notification permission error:', err);
+        updateNotificationPermissionUI();
+      }
+    }
+
+    function scheduleSpacedRemindersForItems(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+
+      const now = Date.now();
+      const summaryLabel = items.length === 1
+        ? `"${items[0].en}"`
+        : `${items.length} عناصر (${items.slice(0, 2).map(i => i.en).join('، ')}${items.length > 2 ? '...' : ''})`;
+
+      REMINDER_MILESTONES.forEach(milestone => {
+        const dueAt = now + milestone.delayMs;
+        state.reminders.unshift({
+          id: `${now}_${milestone.stage}_${Math.random().toString(36).slice(2, 7)}`,
+          stage: milestone.stage,
+          label: milestone.label,
+          summary: summaryLabel,
+          scheduledAt: now,
+          dueAt,
+          notified: false
+        });
+      });
+
+      if (state.reminders.length > 36) {
+        state.reminders = state.reminders.slice(0, 36);
+      }
+
+      persistData();
+      notify('تم جدولة تذكير المراجعة: بعد 12 ساعة، بعد 3 أيام، وبعد أسبوع.', 'success');
+    }
+
+    function dispatchReminderAlert(title, body) {
+      notify(`${title}: ${body}`, 'neutral');
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, {
+            body,
+            dir: 'rtl',
+            lang: 'ar'
+          });
+        } catch (err) {
+          console.error('Notification dispatch failed:', err);
+        }
+      }
+    }
+
+    function checkDueReminders() {
+      const now = Date.now();
+      let changed = false;
+
+      state.reminders.forEach(rem => {
+        if (!rem.notified && now >= rem.dueAt) {
+          rem.notified = true;
+          changed = true;
+          dispatchReminderAlert(
+            `وقت المراجعة (${rem.label})`,
+            `راجع اللي حفظته: ${rem.summary}`
+          );
+        }
+      });
+
+      if (changed) {
+        persistData();
+      }
+    }
+
+    function triggerTestNotification() {
+      const sampleText = state.records[0]?.en || 'Consistency is the key to success';
+      dispatchReminderAlert(
+        'تذكير مراجعة KN VOCAB (اختبار)',
+        `ده إشعار تجريبي لمراجعة (${sampleText}) — المواعيد الفعلية: بعد 12 ساعة، بعد 3 أيام، وبعد أسبوع.`
+      );
+    }
+
+    function formatReminderDate(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleString('ar-EG', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function renderRemindersSchedule() {
+      const container = document.getElementById('reminders-list');
+      if (!container) return;
+
+      if (!state.reminders || state.reminders.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl border border-dashed border-purple-500/20 text-center text-xs text-slate-400">
+            لما تخلص حفظ أي كلمات أو جمل هتظهر مواعيد التذكير هنا (بعد 12 ساعة، بعد 3 أيام، وبعد أسبوع).
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      state.reminders.slice(0, 12).forEach(rem => {
+        const isDue = Date.now() >= rem.dueAt || rem.notified;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl bg-[#07060B]/85 border border-purple-500/20 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-950/80 text-purple-300 border border-purple-500/30">
+                ${rem.label}
+              </span>
+              <span class="font-en text-xs font-bold text-white truncate">${rem.summary}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              الموعد: ${formatReminderDate(rem.dueAt)}
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 border ${
+            isDue
+              ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/35'
+              : 'bg-purple-950/50 text-purple-300 border-purple-500/25'
+          }">
+            ${isDue ? 'حان وقتها' : 'مجدول'}
+          </span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // ==================== NAVIGATION & VIEWS ====================
+    function showView(viewId) {
+      const allViews = [
+        'welcome',
+        'mode',
+        'count',
+        'entry',
+        'words-selector',
+        'words-practice',
+        'sentences-practice',
+        'summary',
+        'progress',
+        'about'
+      ];
+
+      allViews.forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('view-animate');
+        void target.offsetWidth;
+        target.classList.add('view-animate');
+      }
+
+      updateNavActiveState(viewId);
+
+      if (viewId === 'mode') {
+        updateModeMistakesCard();
+      } else if (viewId === 'progress') {
+        refreshProgressMetrics();
+        renderRemindersSchedule();
+        updateNotificationPermissionUI();
+      }
+    }
+
+    function updateNavActiveState(viewId) {
+      const activeSection = viewId === 'progress' ? 'progress' : viewId === 'about' ? 'about' : 'home';
+
+      ['home', 'progress', 'about'].forEach(tab => {
+        const dTab = document.getElementById(`nav-tab-${tab}`);
+        const mTab = document.getElementById(`mob-tab-${tab}`);
+
+        if (dTab) {
+          dTab.className = tab === activeSection
+            ? 'px-4 py-1.5 rounded-lg text-sm font-semibold transition bg-purple-600/25 text-white border border-purple-500/40 shadow-xs flex items-center gap-2'
+            : 'px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-2';
+        }
+        if (mTab) {
+          mTab.className = tab === activeSection
+            ? 'py-1 px-3 rounded-lg text-purple-300 bg-purple-600/20 border border-purple-500/30 flex items-center gap-1.5'
+            : 'py-1 px-3 rounded-lg text-slate-400 flex items-center gap-1.5';
+        }
+      });
+    }
+
+    function goHome() {
+      if (state.userName) {
+        showView('mode');
+      } else {
+        showView('welcome');
+      }
+    }
+
+    function syncUserUI() {
+      const badge = document.getElementById('header-user-badge');
+      const headerName = document.getElementById('header-user-name');
+      const labels = document.querySelectorAll('.user-name-label');
+
+      if (state.userName) {
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.classList.add('flex');
+        }
+        if (headerName) headerName.textContent = state.userName;
+        labels.forEach(el => { el.textContent = state.userName; });
+      } else {
+        if (badge) {
+          badge.classList.add('hidden');
+          badge.classList.remove('flex');
+        }
+      }
+    }
+
+    // ==================== STEP 1: USER NAME ====================
+    function submitUserName(e) {
+      e.preventDefault();
+      const input = document.getElementById('input-username');
+      const name = input.value.trim();
+      if (!name) return;
+
+      state.userName = name;
+      persistData();
+      syncUserUI();
+      showView('mode');
+    }
+
+    function editUserName() {
+      const input = document.getElementById('input-username');
+      if (input) input.value = state.userName;
+      showView('welcome');
+    }
+
+    // ==================== STEP 2: MODE SELECTION ====================
+    function chooseMode(mode) {
+      state.mode = mode;
+      state.isMistakesWorkout = false;
+
+      const heading = document.getElementById('count-heading');
+      if (heading) {
+        heading.textContent = mode === 'words' ? 'كام كلمة؟' : 'كام جملة؟';
+      }
+      showView('count');
+    }
+
+    function updateModeMistakesCard() {
+      const mistakes = state.records.filter(r => !r.mastered);
+      const card = document.getElementById('mode-mistakes-card');
+      const countEl = document.getElementById('mode-mistakes-count');
+      if (!card || !countEl) return;
+
+      if (mistakes.length > 0) {
+        card.classList.remove('hidden');
+        countEl.textContent = mistakes.length;
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    // ==================== STEP 3: COUNT SELECTION ====================
+    function applyPresetCount(num) {
+      const input = document.getElementById('input-count');
+      if (input) input.value = num;
+
+      document.querySelectorAll('.preset-pill').forEach(btn => {
+        if (parseInt(btn.textContent, 10) === num) {
+          btn.classList.add('border-purple-500', 'bg-purple-600/25', 'text-purple-200');
+        } else {
+          btn.classList.remove('border-purple-500', 'bg-purple-600/25', 'text-purple-200');
+        }
+      });
+    }
+
+    function submitCount(e) {
+      e.preventDefault();
+      const input = document.getElementById('input-count');
+      const val = Math.min(30, Math.max(1, parseInt(input.value, 10) || 5));
+      state.count = val;
+      renderEntryRows(val);
+      showView('entry');
+    }
+
+    // ==================== STEP 4: DATA ENTRY, PRONUNCIATION & TRANSLATION ====================
+    function renderEntryRows(count) {
+      const title = document.getElementById('entry-title');
+      const container = document.getElementById('entry-list');
+      const isWords = state.mode === 'words';
+
+      if (title) {
+        title.textContent = isWords
+          ? `اكتب ${count} كلمات ومعناها بالعربي`
+          : `اكتب ${count} جمل وترجمتها بالعربي`;
+      }
+
+      container.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl bg-[#07060B]/85 border border-purple-500/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 flex-1">
+            <span class="font-en text-xs font-bold text-purple-400 w-6 text-center shrink-0">${i + 1}</span>
+            <input
+              type="text"
+              id="en-input-${i}"
+              placeholder="${isWords ? 'الكلمة بالإنجليزية (مثال: Resilience)' : 'الجملة بالإنجليزية (مثال: Practice makes perfect)'}"
+              required
+              dir="ltr"
+              class="font-en w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder-slate-500 transition"
+            />
+            <button
+              type="button"
+              onclick="speakRowInput(${i}, this)"
+              title="نطق الكلمة"
+              class="w-10 h-10 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/25 text-purple-300 flex items-center justify-center shrink-0 transition"
+            >
+              <svg class="w-4 h-4 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1">
+            <input
+              type="text"
+              id="ar-input-${i}"
+              placeholder="${isWords ? 'المعنى بالعربي' : 'الترجمة بالعربي'}"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder-slate-500 transition"
+            />
+            <button
+              type="button"
+              onclick="translateSingleRow(${i})"
+              class="px-3 h-10 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-xs font-bold text-purple-300 shrink-0 transition"
+            >
+              ترجم
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    function speakText(text, btnEl = null) {
+      if (!text || !('speechSynthesis' in window)) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Natural')))
+        || voices.find(v => v.lang.includes('en'));
+      if (preferred) utterance.voice = preferred;
+
+      const eq = document.getElementById('global-eq');
+      if (eq) eq.classList.add('speaking-active');
+      if (btnEl) btnEl.classList.add('is-speaking');
+
+      utterance.onend = () => {
+        if (eq) eq.classList.remove('speaking-active');
+        if (btnEl) btnEl.classList.remove('is-speaking');
+      };
+      utterance.onerror = () => {
+        if (eq) eq.classList.remove('speaking-active');
+        if (btnEl) btnEl.classList.remove('is-speaking');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakRowInput(idx, btnEl) {
+      const enVal = document.getElementById(`en-input-${idx}`)?.value.trim();
+      if (!enVal) {
+        notify('اكتب النص الإنجليزي الأول عشان تسمع نطقه', 'error');
+        return;
+      }
+      speakText(enVal, btnEl);
+    }
+
+    async function fetchArabicTranslation(text) {
+      const clean = text.trim();
+      const lower = clean.toLowerCase();
+      if (LOCAL_DICTIONARY[lower]) {
+        return LOCAL_DICTIONARY[lower];
+      }
+
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ar`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated && translated.toLowerCase() !== lower) {
+          return translated;
+        }
+      } catch (err) {
+        console.warn('Translation API fallback:', err);
+      }
+      return '';
+    }
+
+    async function translateSingleRow(idx) {
+      const enInput = document.getElementById(`en-input-${idx}`);
+      const arInput = document.getElementById(`ar-input-${idx}`);
+      const enText = enInput?.value.trim();
+
+      if (!enText) {
+        notify('اكتب النص الإنجليزي الأول للترجمة', 'error');
+        return;
+      }
+
+      const prevPlaceholder = arInput.placeholder;
+      arInput.placeholder = 'جاري الترجمة...';
+      const result = await fetchArabicTranslation(enText);
+      arInput.placeholder = prevPlaceholder;
+
+      if (result) {
+        arInput.value = result;
+      } else {
+        notify('اكتب المعنى يدوياً لو الترجمة التلقائية مش متاحة', 'neutral');
+      }
+    }
+
+    async function translateAllRows() {
+      let translatedCount = 0;
+      for (let i = 0; i < state.count; i++) {
+        const enInput = document.getElementById(`en-input-${i}`);
+        const arInput = document.getElementById(`ar-input-${i}`);
+        if (enInput && enInput.value.trim() && !arInput.value.trim()) {
+          const result = await fetchArabicTranslation(enInput.value.trim());
+          if (result) {
+            arInput.value = result;
+            translatedCount++;
+          }
+        }
+      }
+      if (translatedCount > 0) {
+        notify(`تمت ترجمة ${translatedCount} عناصر بنجاح`, 'success');
+      } else {
+        notify('اكتب النصوص الإنجليزية الفارغة أولاً ليتم ترجمتها', 'neutral');
+      }
+    }
+
+    function populateSampleItems() {
+      const wordSamples = [
+        { en: 'Resilience', ar: 'المرونة والقدرة على التكيف' },
+        { en: 'Consistency', ar: 'الاستمرارية والثبات' },
+        { en: 'Opportunity', ar: 'فرصة' },
+        { en: 'Determination', ar: 'إصرار وعزيمة' },
+        { en: 'Achievement', ar: 'إنجاز' }
+      ];
+      const sentenceSamples = [
+        { en: 'Practice makes perfect', ar: 'الممارسة المستمرة تصنع الإتقان' },
+        { en: 'Never give up on your goals', ar: 'لا تتخلى أبداً عن أهدافك' },
+        { en: 'Every day is a new opportunity', ar: 'كل يوم هو فرصة جديدة' },
+        { en: 'Consistency is the key to success', ar: 'الاستمرارية هي مفتاح النجاح' },
+        { en: 'Hard work always pays off', ar: 'العمل الجاد يؤتي ثماره دائماً' }
+      ];
+
+      const pool = state.mode === 'words' ? wordSamples : sentenceSamples;
+      for (let i = 0; i < state.count; i++) {
+        const sample = pool[i % pool.length];
+        const enInput = document.getElementById(`en-input-${i}`);
+        const arInput = document.getElementById(`ar-input-${i}`);
+        if (enInput) enInput.value = sample.en;
+        if (arInput) arInput.value = sample.ar;
+      }
+      notify('تم تعبئة أمثلة جاهزة للتدريب', 'success');
+    }
+
+    function submitEntryItems(e) {
+      e.preventDefault();
+      const items = [];
+
+      for (let i = 0; i < state.count; i++) {
+        const en = document.getElementById(`en-input-${i}`)?.value.trim();
+        const ar = document.getElementById(`ar-input-${i}`)?.value.trim();
+        if (en && ar) {
+          items.push({
+            id: `${state.mode}_${en.toLowerCase()}`,
+            en,
+            ar,
+            type: state.mode,
+            known: null
+          });
+        }
+      }
+
+      if (items.length === 0) {
+        notify('من فضلك أدخل عنصر واحد على الأقل', 'error');
+        return;
+      }
+
+      state.sessionItems = items;
+      if (state.mode === 'words') {
+        showView('words-selector');
+      } else {
+        beginSentencesWorkout();
+      }
+    }
+
+    // ==================== STEP 5A & 5B: WORDS PRACTICE ====================
+    function startWordSession(subMode) {
+      state.wordSubMode = subMode;
+      state.wordIdx = 0;
+      state.cardFlipped = false;
+      state.mcqAnswered = false;
+
+      showView('words-practice');
+      syncWordSubModeUI();
+      renderCurrentWordCard();
+    }
+
+    function switchWordSubMode(subMode) {
+      state.wordSubMode = subMode;
+      state.cardFlipped = false;
+      state.mcqAnswered = false;
+      syncWordSubModeUI();
+      renderCurrentWordCard();
+    }
+
+    function syncWordSubModeUI() {
+      const btnFc = document.getElementById('btn-mode-fc');
+      const btnMcq = document.getElementById('btn-mode-mcq');
+      const panelFc = document.getElementById('panel-flashcards');
+      const panelMcq = document.getElementById('panel-mcq');
+
+      if (state.wordSubMode === 'flashcards') {
+        btnFc.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white shadow-xs transition';
+        btnMcq.className = 'px-3 py-1.5 rounded-lg text-slate-400 transition';
+        panelFc.classList.remove('hidden');
+        panelMcq.classList.add('hidden');
+      } else {
+        btnMcq.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white shadow-xs transition';
+        btnFc.className = 'px-3 py-1.5 rounded-lg text-slate-400 transition';
+        panelMcq.classList.remove('hidden');
+        panelFc.classList.add('hidden');
+      }
+    }
+
+    function renderCurrentWordCard() {
+      const total = state.sessionItems.length;
+      if (state.wordIdx >= total) {
+        openSessionSummary();
+        return;
+      }
+
+      const item = state.sessionItems[state.wordIdx];
+      document.getElementById('words-counter').textContent = `${state.wordIdx + 1} / ${total}`;
+      document.getElementById('words-progress-fill').style.width = `${((state.wordIdx + 1) / total) * 100}%`;
+
+      if (state.wordSubMode === 'flashcards') {
+        state.cardFlipped = false;
+        const body = document.getElementById('flashcard-body');
+        body.classList.remove('is-flipped');
+
+        document.getElementById('fc-front-word').textContent = item.en;
+        document.getElementById('fc-back-meaning').textContent = item.ar;
+        document.getElementById('fc-back-sub').textContent = item.en;
+      } else {
+        state.mcqAnswered = false;
+        document.getElementById('mcq-question-word').textContent = item.en;
+        renderMcqChoices(item);
+      }
+
+      speakText(item.en);
+    }
+
+    function toggleFlashcardFlip() {
+      state.cardFlipped = !state.cardFlipped;
+      const body = document.getElementById('flashcard-body');
+      if (state.cardFlipped) {
+        body.classList.add('is-flipped');
+      } else {
+        body.classList.remove('is-flipped');
+      }
+    }
+
+    function speakActiveWord(btnEl) {
+      const item = state.sessionItems[state.wordIdx];
+      if (item) speakText(item.en, btnEl);
+    }
+
+    function renderMcqChoices(correctItem) {
+      const container = document.getElementById('mcq-choices-list');
+      container.innerHTML = '';
+
+      const otherAr = [
+        ...state.sessionItems.filter(i => i.ar !== correctItem.ar).map(i => i.ar),
+        ...state.records.filter(r => r.ar !== correctItem.ar).map(r => r.ar),
+        ...ARABIC_DISTRACTORS.filter(d => d !== correctItem.ar)
+      ];
+
+      const uniqueDistractors = [...new Set(otherAr)];
+      shuffle(uniqueDistractors);
+      const options = shuffle([correctItem.ar, ...uniqueDistractors.slice(0, 3)]);
+
+      options.forEach(optionText => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-right p-4 rounded-xl bg-[#131020] hover:bg-purple-950/60 border border-purple-500/25 hover:border-purple-400 text-sm sm:text-base font-bold text-white transition flex items-center justify-between';
+        btn.textContent = optionText;
+
+        btn.onclick = (e) => {
+          if (state.mcqAnswered) return;
+          state.mcqAnswered = true;
+          const isCorrect = optionText === correctItem.ar;
+
+          if (isCorrect) {
+            btn.className = 'w-full text-right p-4 rounded-xl bg-emerald-600/25 border-2 border-emerald-500 text-emerald-200 text-sm sm:text-base font-bold transition';
+            spawnPurpleConfetti(e.clientX, e.clientY);
+          } else {
+            btn.className = 'w-full text-right p-4 rounded-xl bg-rose-600/25 border-2 border-rose-500 text-rose-200 text-sm sm:text-base font-bold transition';
+            Array.from(container.children).forEach(childBtn => {
+              if (childBtn.textContent === correctItem.ar) {
+                childBtn.className = 'w-full text-right p-4 rounded-xl bg-emerald-600/25 border-2 border-emerald-500 text-emerald-200 text-sm sm:text-base font-bold transition';
+              }
+            });
+          }
+
+          setTimeout(() => {
+            submitWordEvaluation(isCorrect);
+          }, 750);
+        };
+
+        container.appendChild(btn);
+      });
+    }
+
+    function submitWordEvaluation(isKnown, event = null) {
+      const item = state.sessionItems[state.wordIdx];
+      if (!item) return;
+
+      item.known = isKnown;
+      saveRecord(item, isKnown);
+
+      if (isKnown && event) {
+        spawnPurpleConfetti(event.clientX, event.clientY);
+      }
+
+      state.wordIdx++;
+      renderCurrentWordCard();
+    }
+
+    // ==================== STEP 5C: SENTENCES WORD-ORDERING PRACTICE ====================
+    function beginSentencesWorkout() {
+      state.sentenceIdx = 0;
+      state.sentenceStage = 'en';
+      state.sentenceRoundPassed = true;
+      showView('sentences-practice');
+      renderSentenceExercise();
+    }
+
+    function renderSentenceExercise() {
+      const total = state.sessionItems.length;
+      if (state.sentenceIdx >= total) {
+        openSessionSummary();
+        return;
+      }
+
+      const item = state.sessionItems[state.sentenceIdx];
+      const isEnglishStage = state.sentenceStage === 'en';
+
+      document.getElementById('sentences-counter').textContent = `${state.sentenceIdx + 1} / ${total}`;
+      const stepProgress = ((state.sentenceIdx + (isEnglishStage ? 0.5 : 1)) / total) * 100;
+      document.getElementById('sentences-progress-fill').style.width = `${stepProgress}%`;
+
+      document.getElementById('sentence-stage-label').textContent = isEnglishStage
+        ? 'المرحلة 1: ترتيب الجملة بالإنجليزية'
+        : 'المرحلة 2: ترتيب الترجمة بالعربية';
+
+      document.getElementById('sentence-instruction').textContent = isEnglishStage
+        ? 'رتب الكلمات الإنجليزية لتكوين ترجمة الجملة التالية:'
+        : 'رتب الكلمات العربية لتكوين معنى الجملة الإنجليزية التالية:';
+
+      const promptEl = document.getElementById('sentence-target-prompt');
+      if (isEnglishStage) {
+        promptEl.textContent = item.ar;
+        promptEl.className = 'text-xl sm:text-2xl font-bold text-white leading-snug';
+      } else {
+        promptEl.textContent = item.en;
+        promptEl.className = 'font-en text-xl sm:text-2xl font-bold text-purple-200 leading-snug';
+      }
+
+      const targetSentence = isEnglishStage ? item.en : item.ar;
+      const tokens = targetSentence.split(/\s+/).filter(Boolean);
+
+      state.selectedPills = [];
+      state.bankPills = shuffle(tokens.map((word, idx) => ({
+        uid: `${idx}_${word}`,
+        word
+      })));
+
+      document.getElementById('sentence-result-banner').classList.add('hidden');
+      document.getElementById('btn-verify-sentence').classList.remove('hidden');
+      document.getElementById('btn-advance-sentence').classList.add('hidden');
+
+      renderSentenceTokenAreas();
+    }
+
+    function renderSentenceTokenAreas() {
+      const dropzone = document.getElementById('sentence-dropzone');
+      const bank = document.getElementById('sentence-wordbank');
+      const isEnglishStage = state.sentenceStage === 'en';
+
+      dropzone.dir = isEnglishStage ? 'ltr' : 'rtl';
+      bank.dir = isEnglishStage ? 'ltr' : 'rtl';
+
+      dropzone.innerHTML = '';
+      if (state.selectedPills.length === 0) {
+        dropzone.innerHTML = `<span class="text-xs text-slate-500">اضغط على الكلمات بالأسفل لترتيبها هنا...</span>`;
+      } else {
+        state.selectedPills.forEach((pill, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `${isEnglishStage ? 'font-en' : ''} px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold shadow-xs transition`;
+          btn.textContent = pill.word;
+          btn.onclick = () => {
+            state.selectedPills.splice(index, 1);
+            state.bankPills.push(pill);
+            renderSentenceTokenAreas();
+          };
+          dropzone.appendChild(btn);
+        });
+      }
+
+      bank.innerHTML = '';
+      state.bankPills.forEach((pill, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `${isEnglishStage ? 'font-en' : ''} px-3.5 py-2 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/30 hover:border-purple-400 text-slate-100 text-sm font-bold transition`;
+        btn.textContent = pill.word;
+        btn.onclick = () => {
+          if (isEnglishStage) {
+            speakText(pill.word.replace(/[.,!?]/g, ''));
+          }
+          state.bankPills.splice(index, 1);
+          state.selectedPills.push(pill);
+          renderSentenceTokenAreas();
+        };
+        bank.appendChild(btn);
+      });
+    }
+
+    function clearSentenceSelection() {
+      state.bankPills.push(...state.selectedPills);
+      state.selectedPills = [];
+      renderSentenceTokenAreas();
+    }
+
+    function speakTargetSentence(btnEl) {
+      const item = state.sessionItems[state.sentenceIdx];
+      if (item) speakText(item.en, btnEl);
+    }
+
+    function normalizeSentence(str) {
+      return str.replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function verifySentenceOrder(event) {
+      if (state.selectedPills.length === 0) {
+        notify('رتب الكلمات الأول قبل التحقق', 'error');
+        return;
+      }
+
+      const item = state.sessionItems[state.sentenceIdx];
+      const isEnglishStage = state.sentenceStage === 'en';
+      const expected = isEnglishStage ? item.en : item.ar;
+      const userAnswer = state.selectedPills.map(p => p.word).join(' ');
+
+      const isCorrect = normalizeSentence(userAnswer) === normalizeSentence(expected);
+      const banner = document.getElementById('sentence-result-banner');
+      banner.classList.remove('hidden');
+
+      if (isCorrect) {
+        banner.className = 'rounded-xl p-4 mb-5 border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 text-sm font-bold';
+        banner.textContent = 'إجابة صحيحة! أحسنت الترتيب.';
+        if (event) spawnPurpleConfetti(event.clientX, event.clientY);
+        speakText(item.en);
+      } else {
+        state.sentenceRoundPassed = false;
+        banner.className = 'rounded-xl p-4 mb-5 border border-rose-500/40 bg-rose-950/50 text-rose-200 text-sm';
+        banner.innerHTML = `
+          <span class="font-bold block mb-1">الترتيب الصحيح هو:</span>
+          <span class="${isEnglishStage ? 'font-en' : ''} font-bold text-white block">${expected}</span>
+        `;
+      }
+
+      document.getElementById('btn-verify-sentence').classList.add('hidden');
+      document.getElementById('btn-advance-sentence').classList.remove('hidden');
+    }
+
+    function advanceSentenceStage() {
+      const item = state.sessionItems[state.sentenceIdx];
+      if (state.sentenceStage === 'en') {
+        state.sentenceStage = 'ar';
+        renderSentenceExercise();
+      } else {
+        item.known = state.sentenceRoundPassed;
+        saveRecord(item, state.sentenceRoundPassed);
+        state.sentenceIdx++;
+        state.sentenceStage = 'en';
+        state.sentenceRoundPassed = true;
+        renderSentenceExercise();
+      }
+    }
+
+    // ==================== STEP 6: SESSION SUMMARY ====================
+    function openSessionSummary() {
+      state.sessionItems.forEach(item => {
+        if (item.known === null) {
+          item.known = false;
+          saveRecord(item, false);
+        }
+      });
+
+      scheduleSpacedRemindersForItems(state.sessionItems);
+      spawnPurpleConfetti(window.innerWidth / 2, window.innerHeight * 0.35);
+      renderSummaryView();
+      showView('summary');
+    }
+
+    function finishSessionEarly() {
+      openSessionSummary();
+    }
+
+    function renderSummaryView() {
+      const total = state.sessionItems.length;
+      const mastered = state.sessionItems.filter(i => i.known).length;
+      const mistakes = total - mastered;
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById('summary-mastered-num').textContent = mastered;
+      document.getElementById('summary-mistake-num').textContent = mistakes;
+      document.getElementById('summary-rate-num').textContent = `${rate}%`;
+
+      const retestBtn = document.getElementById('btn-summary-retest-mistakes');
+      if (state.records.some(r => !r.mastered)) {
+        retestBtn.classList.remove('hidden');
+      } else {
+        retestBtn.classList.add('hidden');
+      }
+
+      const list = document.getElementById('summary-review-list');
+      list.innerHTML = '';
+
+      state.sessionItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl bg-[#07060B]/85 border border-purple-500/20 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-en text-sm font-bold text-white truncate">${item.en}</span>
+              <button type="button" onclick="speakText('${item.en.replace(/'/g, "\\'")}', this)" class="text-purple-400 hover:text-purple-200 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5 truncate">${item.ar}</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onclick="toggleSummaryItemStatus(${idx}, true)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                item.known
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-[#131020] text-slate-400 hover:text-emerald-300 border border-purple-500/20'
+              }"
+            >
+              عرفتها
+            </button>
+            <button
+              type="button"
+              onclick="toggleSummaryItemStatus(${idx}, false)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                !item.known
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-[#131020] text-slate-400 hover:text-rose-300 border border-purple-500/20'
+              }"
+            >
+              معرفتهاش
+            </button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function toggleSummaryItemStatus(idx, known) {
+      const item = state.sessionItems[idx];
+      if (!item) return;
+      item.known = known;
+      saveRecord(item, known);
+      renderSummaryView();
+    }
+
+    // ==================== PERSISTENT PROGRESS & MISTAKES ====================
+    function saveRecord(item, mastered) {
+      const existingIdx = state.records.findIndex(r => r.id === item.id);
+      const recordObj = {
+        id: item.id,
+        en: item.en,
+        ar: item.ar,
+        type: item.type,
+        mastered: Boolean(mastered),
+        updatedAt: Date.now()
+      };
+
+      if (existingIdx >= 0) {
+        state.records[existingIdx] = recordObj;
+      } else {
+        state.records.unshift(recordObj);
+      }
+      persistData();
+    }
+
+    function refreshProgressMetrics() {
+      const total = state.records.length;
+      const mastered = state.records.filter(r => r.mastered).length;
+      const mistakes = total - mastered;
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      const navPill = document.getElementById('nav-mastery-pill');
+      const mobPill = document.getElementById('mob-mastery-pill');
+      if (navPill) navPill.textContent = `${pct}%`;
+      if (mobPill) mobPill.textContent = `${pct}%`;
+
+      const dashMastered = document.getElementById('dash-mastered');
+      const dashPct = document.getElementById('dash-percentage');
+      const dashBar = document.getElementById('dash-progress-bar');
+      const dashMistakes = document.getElementById('dash-mistakes');
+      const dashTotal = document.getElementById('dash-total-items');
+      const dashMistakeBtn = document.getElementById('btn-dashboard-mistakes');
+      const dashMistakeBtnCount = document.getElementById('dash-btn-mistake-count');
+
+      if (dashMastered) dashMastered.textContent = mastered;
+      if (dashPct) dashPct.textContent = `${pct}%`;
+      if (dashBar) dashBar.style.width = `${pct}%`;
+      if (dashMistakes) dashMistakes.textContent = mistakes;
+      if (dashTotal) dashTotal.textContent = total;
+
+      if (dashMistakeBtn && dashMistakeBtnCount) {
+        dashMistakeBtnCount.textContent = mistakes;
+        if (mistakes > 0) {
+          dashMistakeBtn.classList.remove('hidden');
+        } else {
+          dashMistakeBtn.classList.add('hidden');
+        }
+      }
+
+      const container = document.getElementById('dash-items-container');
+      if (!container) return;
+
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-xl border border-dashed border-purple-500/25 text-center text-sm text-slate-400">
+            لسه مفيش كلمات أو جمل محفوظة. ابدأ أول جلسة من الرئيسية!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      state.records.forEach(rec => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl bg-[#07060B]/85 border border-purple-500/20 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-en text-sm font-bold text-white truncate">${rec.en}</span>
+              <button type="button" onclick="speakText('${rec.en.replace(/'/g, "\\'")}', this)" class="text-purple-400 hover:text-purple-200 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5 truncate">${rec.ar}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-bold shrink-0 border ${
+            rec.mastered
+              ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/35'
+              : 'bg-rose-950/60 text-rose-300 border-rose-500/35'
+          }">
+            ${rec.mastered ? 'محفوظة' : 'تحتاج مراجعة'}
+          </span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function launchMistakesSession() {
+      const mistakes = state.records.filter(r => !r.mastered);
+      if (mistakes.length === 0) {
+        notify('لا توجد أخطاء للمراجعة حالياً', 'success');
+        return;
+      }
+
+      state.isMistakesWorkout = true;
+      state.sessionItems = mistakes.map(m => ({
+        id: m.id,
+        en: m.en,
+        ar: m.ar,
+        type: m.type,
+        known: null
+      }));
+
+      const allSentences = state.sessionItems.every(i => i.type === 'sentences');
+      if (allSentences) {
+        state.mode = 'sentences';
+        beginSentencesWorkout();
+      } else {
+        state.mode = 'words';
+        showView('words-selector');
+      }
+    }
+
+    function resetAllProgress() {
+      state.records = [];
+      state.reminders = [];
+      persistData();
+      updateModeMistakesCard();
+      notify('تم مسح سجل الإنجازات وجدول التذكير', 'neutral');
+    }
+
+    // ==================== UTILITIES & VISUAL FEEDBACK ====================
+    function notify(message, type = 'neutral') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+
+      const styles = {
+        success: 'border-emerald-500/50 bg-[#0F1B18]/95 text-emerald-200',
+        error: 'border-rose-500/50 bg-[#1F0F16]/95 text-rose-200',
+        neutral: 'border-purple-500/50 bg-[#151026]/95 text-purple-100'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-semibold view-animate ${styles[type] || styles.neutral}`;
+      toast.textContent = message;
+      root.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function spawnPurpleConfetti(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+      const colors = ['#A855F7', '#8B5CF6', '#EC4899', '#38BDF8', '#34D399'];
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'purple-particle';
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+        const dist = 50 + Math.random() * 80;
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.width = `${6 + Math.random() * 5}px`;
+        p.style.height = `${6 + Math.random() * 5}px`;
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist - 25}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+  </script>
+</body>
+</html>
