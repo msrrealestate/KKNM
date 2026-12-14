@@ -372,6 +372,49 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #7C3AED;
     }
+
+    /* ==================== MEANINGS, SENTENCES & HINT ==================== */
+    .meanings-list { display: flex; flex-direction: column; gap: 0.3rem; width: 100%; }
+    .meaning-item { display: flex; align-items: flex-start; gap: 0.45rem; }
+    .meaning-num {
+      flex: 0 0 auto; min-width: 1.15rem; height: 1.15rem; padding: 0 0.2rem;
+      border-radius: 0.35rem; display: inline-flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 0.6rem; font-weight: 800;
+      background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #C4B5FD; margin-top: 0.18rem;
+    }
+    .meaning-text { font-weight: 700; color: #F8FAFC; }
+    .sentence-card {
+      border-radius: 0.7rem; border: 1px solid rgba(168, 85, 247, 0.2);
+      background: rgba(7, 6, 11, 0.72); padding: 0.55rem 0.65rem;
+    }
+    .sentence-en {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; direction: ltr; text-align: left;
+      font-size: 0.78rem; font-weight: 700; color: #EDE9FE; line-height: 1.45;
+    }
+    .sentence-ar { font-size: 0.74rem; color: #A5B4FC; margin-top: 0.12rem; line-height: 1.55; }
+    .hint-box {
+      border-radius: 0.7rem; border: 1px dashed rgba(168, 85, 247, 0.4);
+      background: rgba(139, 92, 246, 0.08); padding: 0.5rem 0.65rem;
+    }
+    .hint-label { display: block; font-size: 0.63rem; font-weight: 800; color: #C4B5FD; margin-bottom: 0.12rem; }
+    .hint-text { font-size: 0.76rem; color: #E9D5FF; line-height: 1.65; }
+    .note-line { font-size: 0.68rem; line-height: 1.65; color: rgba(196, 181, 253, 0.72); }
+    /* Dictionary rows: a long colloquial note stays short in the list, full in the word page */
+    .dict-note {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .extras-toggle { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.68rem; font-weight: 800; color: #C4B5FD; }
+    .extras-toggle:hover { color: #FFFFFF; }
+    .mini-input {
+      width: 100%; padding: 0.5rem 0.7rem; border-radius: 0.6rem; font-size: 0.78rem; font-weight: 600;
+      background: #131020; border: 1px solid rgba(168, 85, 247, 0.2); color: #FFFFFF; outline: none;
+    }
+    .mini-input:focus { border-color: #A855F7; }
+    .mini-input::placeholder { color: #64748B; }
   </style>
 </head>
 <body class="bg-[#07060B] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-purple-600/40 selection:text-purple-100 relative">
@@ -421,6 +464,9 @@
         <button id="nav-tab-progress" onclick="showView('progress')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-2">
           <span>إنجازاتي</span>
           <span id="nav-mastery-pill" class="font-en text-xs px-1.5 py-0.5 rounded-md bg-purple-950/90 text-purple-300 border border-purple-500/40 font-bold">0%</span>
+        </button>
+        <button id="nav-tab-dictionary" onclick="showView('dictionary')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-2">
+          القاموس
         </button>
         <button id="nav-tab-about" onclick="showView('about')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white">
           عن الموقع
@@ -482,15 +528,18 @@
     </div>
 
     <!-- Mobile Navigation Bar -->
-    <div class="md:hidden border-t border-purple-500/15 px-4 py-2 flex items-center justify-around bg-[#0D0B14]/95 text-xs font-semibold">
-      <button id="mob-tab-home" onclick="goHome()" class="py-1 px-3 rounded-lg text-purple-300 bg-purple-600/20 border border-purple-500/30">
+    <div class="md:hidden border-t border-purple-500/15 px-3 py-2 flex items-center justify-between gap-1 bg-[#0D0B14]/95 text-xs font-semibold">
+      <button id="mob-tab-home" onclick="goHome()" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-purple-300 bg-purple-600/20 border border-purple-500/30 flex items-center justify-center gap-1">
         الرئيسية
       </button>
-      <button id="mob-tab-progress" onclick="showView('progress')" class="py-1 px-3 rounded-lg text-slate-400 flex items-center gap-1.5">
+      <button id="mob-tab-progress" onclick="showView('progress')" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1">
         <span>إنجازاتي</span>
-        <span id="mob-mastery-pill" class="font-en text-[11px] font-bold text-purple-400">0%</span>
+        <span id="mob-mastery-pill" class="font-en text-[10px] font-bold text-purple-400">0%</span>
       </button>
-      <button id="mob-tab-about" onclick="showView('about')" class="py-1 px-3 rounded-lg text-slate-400">
+      <button id="mob-tab-dictionary" onclick="showView('dictionary')" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1">
+        القاموس
+      </button>
+      <button id="mob-tab-about" onclick="showView('about')" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1">
         عن الموقع
       </button>
     </div>
@@ -809,13 +858,17 @@
 
         <!-- Rows Container -->
         <form onsubmit="submitEntryItems(event)" class="space-y-4">
-          <div id="entry-list" class="space-y-3 max-h-[56vh] overflow-y-auto pl-1">
+          <div id="entry-list" class="space-y-3 max-h-[60vh] overflow-y-auto pl-1">
             <!-- Rows injected via JS -->
           </div>
 
+          <p class="note-line mt-3">
+            الترجمة اللي بتطلع من «ترجمة تلقائية» مساعدة بس — التطبيق لسه بيتطوّر، فممكن يبقى فيها أخطاء. راجعها وعدّلها بإيدك.
+          </p>
+
           <div class="pt-5 border-t border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p class="text-xs text-slate-400">
-              اضغط على أيقونة السماعة لسماع النطق الإنجليزي، أو زر "ترجم" للترجمة الفورية.
+            <p class="text-xs text-slate-400 leading-relaxed">
+              السماعة بتنطق الكلمة، و«ترجمة تلقائية» بتملا خانة الترجمة لو فاضية. وتحت كل كلمة تقدر تضيف معاني تانية وجُمل وحيلة تفتكر بيها.
             </p>
             <button
               type="submit"
@@ -965,11 +1018,9 @@
                 </button>
               </div>
 
-              <div class="text-center my-auto px-2">
-                <h3 id="fc-back-meaning" class="text-3xl sm:text-4xl font-bold text-white mb-2">
-                  المرونة والقدرة على التكيف
-                </h3>
-                <p id="fc-back-sub" class="font-en text-sm font-medium text-purple-300/80">
+              <div class="my-auto w-full px-1 max-h-[150px] overflow-y-auto">
+                <div id="fc-back-meanings" class="meanings-list"></div>
+                <p id="fc-back-sub" class="font-en text-[11px] font-medium text-purple-300/70 mt-2 text-center">
                   Resilience
                 </p>
               </div>
@@ -982,6 +1033,19 @@
             </div>
 
           </div>
+        </div>
+
+        <!-- Memory trick saved with this word -->
+        <div id="fc-hint" class="hidden hint-box"></div>
+
+        <!-- Example sentences saved with this word -->
+        <div id="fc-sentences" class="hidden rounded-2xl border border-purple-500/25 bg-[#0D0B14]/85 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold text-purple-300">جُمل محفوظة مع الكلمة</span>
+            <span id="fc-sentences-count" class="font-en text-[10px] font-bold text-purple-400/80"></span>
+          </div>
+          <div id="fc-sentences-list" class="space-y-2"></div>
+          <p class="note-line mt-2">الجُمل دي جزء من التطبيق ولسه بيتطوّر، فممكن يبقى فيها أخطاء — راجعها.</p>
         </div>
 
         <!-- Tactile Action Buttons: عرفتها / معرفتهاش -->
@@ -1270,11 +1334,9 @@
                 </button>
               </div>
 
-              <div class="text-center my-auto px-1">
-                <h3 id="review-fc-back-meaning" class="text-2xl sm:text-3xl font-bold text-white mb-2 break-words">
-                  المرونة والقدرة على التكيف
-                </h3>
-                <p id="review-fc-back-sub" class="font-en text-sm font-medium text-purple-300/80 break-words">
+              <div class="my-auto w-full px-1 max-h-[140px] overflow-y-auto">
+                <div id="review-fc-back-meanings" class="meanings-list"></div>
+                <p id="review-fc-back-sub" class="font-en text-[11px] font-medium text-purple-300/70 mt-2 text-center break-words">
                   Resilience
                 </p>
               </div>
@@ -1287,6 +1349,17 @@
             </div>
 
           </div>
+        </div>
+
+        <div id="review-fc-hint" class="hidden hint-box"></div>
+
+        <div id="review-fc-sentences" class="hidden rounded-2xl border border-purple-500/25 bg-[#0D0B14]/85 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold text-purple-300">جُمل محفوظة مع الكلمة</span>
+            <span id="review-fc-sentences-count" class="font-en text-[10px] font-bold text-purple-400/80"></span>
+          </div>
+          <div id="review-fc-sentences-list" class="space-y-2"></div>
+          <p class="note-line mt-2">الجُمل دي جزء من التطبيق ولسه بيتطوّر، فممكن يبقى فيها أخطاء — راجعها.</p>
         </div>
 
         <div id="review-fc-banner" class="hidden"></div>
@@ -1367,7 +1440,7 @@
             </button>
           </div>
 
-          <div class="mb-2 flex items-center justify-between">
+          <div id="review-answer-label" class="mb-2 flex items-center justify-between">
             <span class="text-xs font-semibold text-purple-300/80">إجابتك:</span>
             <button type="button" onclick="clearReviewSelection()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
               مسح
@@ -1380,7 +1453,7 @@
             <!-- Selected Word Pills -->
           </div>
 
-          <div class="mb-5">
+          <div id="review-bank-label" class="mb-5">
             <span class="text-xs font-semibold text-slate-400 block mb-2">
               اضغط على الكلمات بالترتيب الصحيح:
             </span>
@@ -1403,6 +1476,7 @@
 
             <div id="review-sentence-after" class="hidden grid grid-cols-2 gap-3">
               <button
+                id="btn-review-retry"
                 type="button"
                 onclick="retryReviewItem()"
                 class="py-3.5 px-4 rounded-xl bg-[#131020] border border-purple-500/40 hover:border-purple-400 hover:bg-purple-950/50 text-purple-200 font-bold text-base transition flex items-center justify-center gap-2"
@@ -1617,6 +1691,8 @@
             </button>
           </div>
 
+          <p class="note-line mb-2">الترجمات والجُمل هنا جزء من التطبيق ولسه بيتطوّر، فممكن يبقى فيها أخطاء — راجعها لما تعدّل العنصر.</p>
+
           <div id="dash-items-container" class="stagger-in space-y-2.5 max-h-80 overflow-y-auto pl-1">
             <!-- History items rendered here -->
           </div>
@@ -1717,6 +1793,176 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 9: DICTIONARY (القاموس) ==================== -->
+    <section id="view-dictionary" class="hidden view-animate max-w-3xl mx-auto w-full">
+      <div class="glass-panel rounded-2xl p-5 sm:p-8">
+
+        <div class="flex items-start justify-between gap-3 pb-5 mb-5 border-b border-purple-500/20">
+          <div>
+            <h2 class="text-2xl font-bold text-white">
+              القاموس
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              كل الكلمات والجُمل اللي حفظتها، مرتّبة أبجديًا. دوّر فيها وافتح أي واحدة تشوف معانيها وجُملها كلها مرة واحدة.
+            </p>
+          </div>
+          <span id="dictionary-count-pill" class="font-en text-xs px-2 py-1 rounded-md bg-purple-950/90 text-purple-300 border border-purple-500/40 font-bold shrink-0">0</span>
+        </div>
+
+        <!-- List + search + the small helpers -->
+        <div id="dictionary-list-wrap">
+          <div class="relative mb-3">
+            <span class="absolute inset-y-0 right-3 flex items-center text-purple-400/70 pointer-events-none">
+              <svg class="w-4 h-4 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/>
+              </svg>
+            </span>
+            <input
+              id="dictionary-search"
+              type="text"
+              dir="rtl"
+              enterkeyhint="search"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="دوّر بكلمة إنجليزي أو ترجمة عربي أو معنى"
+              class="arabic-input w-full pr-10 pl-10 py-3 rounded-xl bg-[#131020] border border-purple-500/25 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder:text-slate-500"
+              oninput="onDictionarySearch(this.value)"
+            />
+            <button
+              type="button"
+              id="dictionary-search-clear"
+              onclick="clearDictionarySearch()"
+              aria-label="امسح البحث"
+              title="امسح البحث"
+              class="hidden absolute inset-y-0 left-2 my-auto w-7 h-7 rounded-lg bg-[#19152B] border border-purple-500/25 text-slate-300 hover:text-white flex items-center justify-center transition"
+            >
+              <svg class="w-3.5 h-3.5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <p id="dictionary-search-note" class="note-line mb-3 hidden"></p>
+
+          <div id="dictionary-list" class="space-y-2.5">
+            <!-- Every saved word, alphabetically, rendered here -->
+          </div>
+
+          <!-- Translate an English sentence he does not understand -->
+          <div class="mt-4 rounded-xl bg-[#07060B]/85 border border-purple-500/20 p-3.5">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-8 h-8 rounded-lg bg-purple-600/20 border border-purple-500/30 text-purple-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+                </svg>
+              </span>
+              <div>
+                <p class="text-sm font-bold text-white leading-tight">ترجم جملة</p>
+                <p class="note-line">اكتب كلمة أو جملة بالإنجليزي أو بالعربي، وهو يترجمها في الاتجاه التاني لوحده.</p>
+              </div>
+            </div>
+            <textarea
+              id="dict-sentence-input"
+              rows="2"
+              dir="rtl"
+              class="arabic-input w-full px-3 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder:text-slate-500"
+              placeholder="اكتب الكلمة أو الجملة هنا، إنجليزي أو عربي"
+            ></textarea>
+            <div class="flex gap-2 mt-2">
+              <button
+                type="button"
+                id="dict-sentence-btn"
+                onclick="translateDictionarySentence()"
+                class="flex-1 py-2.5 rounded-xl btn-purple-glow text-white font-bold text-xs"
+              >
+                ترجم الجملة
+              </button>
+              <button
+                type="button"
+                onclick="clearDictionarySentence()"
+                class="px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 hover:text-white font-semibold text-xs transition"
+              >
+                امسح
+              </button>
+            </div>
+            <p id="dict-sentence-key-note" class="note-line mt-2 hidden"></p>
+            <div id="dict-sentence-result" class="hidden mt-2.5 rounded-xl bg-[#131020] border border-purple-500/25 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <p id="dict-sentence-meaning" class="arabic-text text-sm font-bold text-white leading-relaxed flex-1"></p>
+                <button
+                  type="button"
+                  onclick="copyDictionaryAnswer()"
+                  title="انسخ الإجابة"
+                  aria-label="انسخ الإجابة"
+                  class="w-7 h-7 rounded-lg bg-[#19152B] border border-purple-500/25 text-purple-300 hover:text-white hover:border-purple-400 flex items-center justify-center shrink-0 transition"
+                >
+                  <svg class="w-3.5 h-3.5 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>
+                  </svg>
+                </button>
+              </div>
+              <p id="dict-sentence-words" class="note-line mt-1.5"></p>
+              <p id="dict-sentence-source" class="note-line mt-1"></p>
+              <button
+                type="button"
+                id="dict-add-word"
+                onclick="addTranslatedWord()"
+                class="hidden mt-2 w-full py-2 rounded-lg bg-purple-950/60 border border-purple-500/35 text-purple-200 hover:bg-purple-900/60 hover:border-purple-400 font-bold text-[11px] transition"
+              >ضيفها كلمة جديدة</button>
+            </div>
+          </div>
+
+          <!-- AI settings: the Gemini key lives in this browser only -->
+          <div class="mt-3 rounded-xl bg-[#07060B]/85 border border-purple-500/20">
+            <button
+              type="button"
+              onclick="toggleAiSettings()"
+              class="w-full flex items-center justify-between gap-2 px-3.5 py-3 text-right"
+            >
+              <span class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-950/80 border border-purple-500/25 text-purple-300 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 8-8"/><path d="m16 4 4 4"/><path d="m14 6 4 4"/>
+                  </svg>
+                </span>
+                <span class="text-xs font-bold text-purple-200">إعدادات الذكاء الاصطناعي</span>
+              </span>
+              <span id="ai-settings-chevron" class="text-purple-400/80 transition-transform">
+                <svg class="w-4 h-4 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </span>
+            </button>
+            <div id="ai-settings-body" class="hidden px-3.5 pb-3.5">
+              <p class="note-line mb-2.5">
+                المفتاح ده اختياري: اللي عايز الوصف بالمصري والمثال وترجمة الجُمل يحط مفتاحه المجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline hover:text-white">aistudio.google.com/apikey</a>. المفتاح بيتحفظ في متصفحه هو لوحده، وكل حاجة تانية في الموقع شغالة من غيره عادي.
+              </p>
+              <label class="block text-[11px] font-bold text-purple-300/90 mb-1" for="gemini-key-input">مفتاح جوجل (اختياري)</label>
+              <input
+                id="gemini-key-input"
+                type="password"
+                dir="ltr"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="AIza..."
+                class="font-en w-full px-3 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-xs font-semibold text-white placeholder:text-slate-500"
+              />
+              <div class="flex gap-2 mt-2">
+                <button type="button" onclick="saveGeminiKey()" class="flex-1 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">حفظ المفتاح</button>
+                <button type="button" onclick="clearGeminiKey()" class="px-3.5 py-2 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 hover:text-white font-semibold text-xs transition">امسحه</button>
+              </div>
+              <p id="gemini-key-status" class="note-line mt-2"></p>
+              <p class="note-line mt-1">أي حاجة الـ AI بيكتبها راجعها بنفسك، ممكن يبقى فيها غلط.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- One word opened in full -->
+        <div id="dictionary-detail" class="hidden"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Minimalist Editorial Footer -->
@@ -1777,6 +2023,9 @@
       reviewAnswered: false,
       reviewKnown: null,
       reviewStage: 'en',
+      reviewSentIdx: 0,
+      reviewSkip: false,
+      reviewItemFailed: false,
       reviewSelected: [],
       reviewBank: [],
       reviewPassed: true,
@@ -1789,7 +2038,15 @@
       records: [],
       reminders: [],
       notifPromptDismissed: false,
-      muted: false
+      muted: false,
+
+      // Draft extras for the entry form: meanings / example sentences / hint, per row.
+      entryExtras: [],
+
+      // Dictionary tab: the search text, the word opened in full, and the last sentence translated.
+      dictionaryQuery: '',
+      dictionaryOpenId: null,
+      dictSentence: null
     };
 
     const LOCAL_DICTIONARY = {
@@ -1827,6 +2084,174 @@
       'نجاح مستمر',
       'مهارة أساسية'
     ];
+
+    // ==================== MEANINGS, SENTENCES, HINT ====================
+    // Everything the app itself shows about a translation is a helper, not a verdict:
+    // it is still being improved, so the page says so in one calm line.
+    const TRANSLATION_NOTE = 'التطبيق لسه بيتطوّر، والترجمة ممكن يبقى فيها أخطاء — راجعها بنفسك قبل ما تعتمدها.';
+
+    function cleanText(value) {
+      return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    }
+
+    // Extra senses beyond the main translation: a plain list of short Arabic glosses.
+    function normalizeMeanings(list) {
+      if (!Array.isArray(list)) return [];
+      const out = [];
+      list.forEach(entry => {
+        const ar = cleanText(typeof entry === 'string' ? entry : (entry && (entry.ar || entry.text || entry.meaning)));
+        if (ar && out.indexOf(ar) === -1) out.push(ar);
+      });
+      return out;
+    }
+
+    function normalizeSentences(list) {
+      if (!Array.isArray(list)) return [];
+      const out = [];
+      list.forEach(entry => {
+        if (!entry) return;
+        const en = cleanText(typeof entry === 'string' ? entry : entry.en);
+        const ar = cleanText(typeof entry === 'string' ? '' : entry.ar);
+        if (!en && !ar) return;
+        const dup = out.some(s => s.en.toLowerCase() === en.toLowerCase() && s.ar === ar);
+        if (!dup) out.push({ en: en, ar: ar });
+      });
+      return out;
+    }
+
+    // Old saves keep working: missing new fields just become empty ones.
+    function normalizeRecord(rec) {
+      if (!rec || typeof rec !== 'object') return rec;
+      return Object.assign({}, rec, {
+        meanings: normalizeMeanings(rec.meanings),
+        sentences: normalizeSentences(rec.sentences),
+        hint: cleanText(rec.hint),
+        note: cleanText(rec.note),
+        example: cleanText(rec.example),
+        exampleAr: cleanText(rec.exampleAr)
+      });
+    }
+
+    // The numbered list a card shows: the main translation first, then the extra senses.
+    function itemMeanings(item) {
+      const list = [];
+      const primary = cleanText(item && item.ar);
+      if (primary) list.push(primary);
+      normalizeMeanings(item && item.meanings).forEach(meaning => {
+        if (list.indexOf(meaning) === -1) list.push(meaning);
+      });
+      return list;
+    }
+
+    // Example sentences saved with the word. A sentence entry is its own sentence.
+    function itemSentences(item) {
+      const own = normalizeSentences(item && item.sentences);
+      if (own.length) return own;
+      if (item && item.type === 'sentences' && item.en) {
+        return [{ en: cleanText(item.en), ar: cleanText(item.ar) }];
+      }
+      return [];
+    }
+
+    function itemHint(item) {
+      return cleanText(item && item.hint);
+    }
+
+    function sentenceCountLabel(count) {
+      const n = Number(count) || 0;
+      if (n <= 0) return '';
+      if (n === 1) return 'جملة واحدة';
+      if (n === 2) return 'جملتين';
+      if (n <= 10) return `${n} جُمل`;
+      return `${n} جملة`;
+    }
+
+    function renderMeaningsInto(container, item, opts) {
+      if (!container) return 0;
+      const options = opts || {};
+      const list = itemMeanings(item);
+      container.innerHTML = '';
+      container.className = options.single ? '' : 'meanings-list';
+
+      if (list.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'arabic-text text-sm text-slate-500';
+        empty.textContent = 'لسه مفيش ترجمة متسجلة للعنصر ده';
+        container.appendChild(empty);
+        return 0;
+      }
+
+      if (list.length === 1) {
+        const one = document.createElement('p');
+        one.className = options.compact
+          ? 'arabic-text text-sm font-bold text-white leading-snug'
+          : 'arabic-text text-2xl sm:text-3xl font-bold text-white text-center leading-snug';
+        one.textContent = list[0];
+        container.appendChild(one);
+        return 1;
+      }
+
+      list.forEach((meaning, idx) => {
+        const row = document.createElement('div');
+        row.className = 'meaning-item';
+        const num = document.createElement('span');
+        num.className = 'meaning-num';
+        num.textContent = String(idx + 1);
+        const txt = document.createElement('span');
+        txt.className = options.compact
+          ? 'arabic-text text-xs font-semibold text-slate-200 leading-snug'
+          : 'arabic-text meaning-text text-sm sm:text-base leading-snug';
+        txt.textContent = meaning;
+        row.append(num, txt);
+        container.appendChild(row);
+      });
+      return list.length;
+    }
+
+    function renderSentencesInto(container, item) {
+      if (!container) return 0;
+      const list = itemSentences(item);
+      container.innerHTML = '';
+      list.forEach(pair => {
+        const box = document.createElement('div');
+        box.className = 'sentence-card';
+        if (pair.en) {
+          const en = document.createElement('p');
+          en.className = 'sentence-en';
+          en.textContent = pair.en;
+          box.appendChild(en);
+        }
+        if (pair.ar) {
+          const ar = document.createElement('p');
+          ar.className = 'sentence-ar arabic-text';
+          ar.textContent = pair.ar;
+          box.appendChild(ar);
+        }
+        container.appendChild(box);
+      });
+      return list.length;
+    }
+
+    function renderHintInto(container, item) {
+      if (!container) return false;
+      const hint = itemHint(item);
+      if (!hint) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return false;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = '<span class="hint-label">حيلة تساعدك تفتكر</span><span class="hint-text"></span>';
+      container.querySelector('.hint-text').textContent = hint;
+      return true;
+    }
+
+    function translationNote(text) {
+      const note = document.createElement('p');
+      note.className = 'note-line';
+      note.textContent = text || TRANSLATION_NOTE;
+      return note;
+    }
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
@@ -1881,7 +2306,7 @@
       } catch (err) {
         console.error('Storage load error:', err);
       }
-      state.records = dedupeRecords(state.records);
+      state.records = dedupeRecords(state.records).map(normalizeRecord);
       state.reminders = dedupeReminders(state.reminders);
     }
 
@@ -1898,6 +2323,7 @@
       }
       refreshProgressMetrics();
       renderRemindersSchedule();
+      refreshDictionaryIfVisible();
     }
 
     // One entry per word/sentence: the same item practiced again updates its record instead of adding a new one.
@@ -2354,7 +2780,8 @@
         'review',
         'summary',
         'progress',
-        'about'
+        'about',
+        'dictionary'
       ];
 
       allViews.forEach(id => {
@@ -2378,13 +2805,15 @@
         refreshProgressMetrics();
         renderRemindersSchedule();
         updateNotificationPermissionUI();
+      } else if (viewId === 'dictionary') {
+        renderDictionary();
       }
     }
 
     function updateNavActiveState(viewId) {
-      const activeSection = viewId === 'progress' ? 'progress' : viewId === 'about' ? 'about' : 'home';
+      const activeSection = (viewId === 'progress' || viewId === 'about' || viewId === 'dictionary') ? viewId : 'home';
 
-      ['home', 'progress', 'about'].forEach(tab => {
+      ['home', 'progress', 'dictionary', 'about'].forEach(tab => {
         const dTab = document.getElementById(`nav-tab-${tab}`);
         const mTab = document.getElementById(`mob-tab-${tab}`);
 
@@ -2395,8 +2824,8 @@
         }
         if (mTab) {
           mTab.className = tab === activeSection
-            ? 'py-1 px-3 rounded-lg text-purple-300 bg-purple-600/20 border border-purple-500/30 flex items-center gap-1.5'
-            : 'py-1 px-3 rounded-lg text-slate-400 flex items-center gap-1.5';
+            ? 'flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-purple-300 bg-purple-600/20 border border-purple-500/30 flex items-center justify-center gap-1'
+            : 'flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1';
         }
       });
     }
@@ -2515,6 +2944,18 @@
     }
 
     // ==================== STEP 4: DATA ENTRY, PRONUNCIATION & TRANSLATION ====================
+    function emptyEntryExtras() {
+      return { meanings: [], sentences: [], hint: '', open: false };
+    }
+
+    function ensureEntryExtras(count) {
+      if (!Array.isArray(state.entryExtras)) state.entryExtras = [];
+      for (let i = 0; i < count; i++) {
+        if (!state.entryExtras[i]) state.entryExtras[i] = emptyEntryExtras();
+      }
+      state.entryExtras.length = count;
+    }
+
     function renderEntryRows(count) {
       const title = document.getElementById('entry-title');
       const container = document.getElementById('entry-list');
@@ -2522,58 +2963,298 @@
 
       if (title) {
         title.textContent = isWords
-          ? `اكتب ${count} كلمات ومعناها بالعربي`
+          ? `اكتب ${count} كلمات وترجمتها بالعربي`
           : `اكتب ${count} جمل وترجمتها بالعربي`;
       }
 
+      ensureEntryExtras(count);
       container.innerHTML = '';
 
       for (let i = 0; i < count; i++) {
-        const row = document.createElement('div');
-        row.className = 'p-3.5 rounded-xl bg-[#07060B]/85 border border-purple-500/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5';
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5 flex-1">
-            <span class="font-en text-xs font-bold text-purple-400 w-6 text-center shrink-0">${i + 1}</span>
-            <input
-              type="text"
-              id="en-input-${i}"
-              placeholder="${isWords ? 'الكلمة بالإنجليزية (مثال: Resilience)' : 'الجملة بالإنجليزية (مثال: Practice makes perfect)'}"
-              required
-              dir="ltr"
-              class="font-en w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder-slate-500 transition"
-            />
-            <button
-              type="button"
-              onclick="speakRowInput(${i}, this)"
-              title="نطق الكلمة"
-              class="w-10 h-10 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/25 text-purple-300 flex items-center justify-center shrink-0 transition"
-            >
-              <svg class="w-4 h-4 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-              </svg>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2 flex-1">
-            <input
-              type="text"
-              id="ar-input-${i}"
-              dir="rtl"
-              placeholder="${isWords ? 'المعنى بالعربي' : 'الترجمة بالعربي'}"
-              required
-              class="arabic-input w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder-slate-500 transition"
-            />
-            <button
-              type="button"
-              onclick="translateSingleRow(${i})"
-              class="px-3 h-10 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-xs font-bold text-purple-300 shrink-0 transition"
-            >
-              ترجم
-            </button>
-          </div>
-        `;
-        container.appendChild(row);
+        container.appendChild(buildEntryRow(i, isWords));
       }
+    }
+
+    function buildEntryRow(i, isWords) {
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl bg-[#07060B]/85 border border-purple-500/20';
+      row.innerHTML = `
+        <div class="flex items-start gap-2">
+          <span class="font-en text-xs font-bold text-purple-400 w-5 text-center shrink-0 pt-2.5">${i + 1}</span>
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex items-center gap-1.5">
+              <input
+                type="text"
+                id="en-input-${i}"
+                placeholder="${isWords ? 'الكلمة بالإنجليزي (مثال: Resilience)' : 'الجملة بالإنجليزي (مثال: Practice makes perfect)'}"
+                dir="ltr"
+                class="font-en flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder-slate-500 transition"
+              />
+              <button
+                type="button"
+                onclick="speakRowInput(${i}, this)"
+                title="اسمع النطق"
+                class="w-9 h-9 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/25 text-purple-300 flex items-center justify-center shrink-0 transition"
+              >
+                <svg class="w-4 h-4 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold text-purple-300/70 shrink-0 w-10 leading-tight text-center">الترجمة<br>بالعربي</span>
+              <input
+                type="text"
+                id="ar-input-${i}"
+                dir="rtl"
+                placeholder="اكتب الترجمة"
+                class="arabic-input flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white placeholder-slate-500 transition"
+              />
+              <button
+                type="button"
+                onclick="translateSingleRow(${i})"
+                title="ترجمة تلقائية للخانة لو فاضية"
+                class="px-2 h-9 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-[10px] font-bold text-purple-300 shrink-0 transition leading-[1.15] text-center"
+              >ترجمة<br>تلقائية</button>
+            </div>
+
+            <p id="trans-note-${i}" class="note-line hidden"></p>
+
+            <button type="button" onclick="toggleEntryExtras(${i})" class="extras-toggle">
+              <svg class="w-3.5 h-3.5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+              </svg>
+              <span id="extras-count-${i}">معاني إضافية وجُمل وحيلة</span>
+            </button>
+
+            <div id="extras-${i}" class="hidden space-y-3 pt-1"></div>
+          </div>
+        </div>
+      `;
+      renderEntryExtras(i);
+      return row;
+    }
+
+    function extrasSectionTitle(text) {
+      const el = document.createElement('p');
+      el.className = 'text-[11px] font-bold text-purple-300/90';
+      el.textContent = text;
+      return el;
+    }
+
+    function extrasHintLine(text) {
+      const el = document.createElement('p');
+      el.className = 'note-line';
+      el.textContent = text;
+      return el;
+    }
+
+    function extrasAddButton(text, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full py-1.5 rounded-lg border border-dashed border-purple-500/35 text-[11px] font-bold text-purple-300 hover:bg-purple-950/40 transition';
+      btn.textContent = text;
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    function extrasRemoveButton(onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-7 h-7 rounded-lg bg-[#131020] border border-rose-500/25 hover:border-rose-500 hover:bg-rose-950/40 text-rose-400 flex items-center justify-center shrink-0 transition';
+      btn.title = 'شيل';
+      btn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    function entryMeaningRow(i, j, value) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-1.5';
+      wrap.setAttribute('data-meaning-row', String(i));
+
+      const num = document.createElement('span');
+      num.className = 'meaning-num';
+      num.textContent = String(j + 2);
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.dir = 'rtl';
+      input.className = 'mini-input arabic-input flex-1 min-w-0';
+      input.placeholder = 'معنى تاني بالعربي';
+      input.value = value || '';
+      input.addEventListener('input', () => {
+        const draft = state.entryExtras[i];
+        if (draft && draft.meanings) draft.meanings[j] = input.value;
+        updateExtrasCount(i);
+      });
+
+      wrap.append(num, input, extrasRemoveButton(() => removeEntryMeaning(i, j)));
+      return wrap;
+    }
+
+    function entrySentenceRow(i, j, value) {
+      const pair = value || { en: '', ar: '' };
+      const wrap = document.createElement('div');
+      wrap.className = 'rounded-xl border border-purple-500/20 bg-[#131020] p-2 space-y-1.5';
+      wrap.setAttribute('data-sentence-row', String(i));
+
+      const top = document.createElement('div');
+      top.className = 'flex items-center gap-1.5';
+
+      const num = document.createElement('span');
+      num.className = 'font-en text-[10px] font-bold text-purple-400 w-4 shrink-0 text-center';
+      num.textContent = `#${j + 1}`;
+
+      const en = document.createElement('input');
+      en.type = 'text';
+      en.dir = 'ltr';
+      en.className = 'font-en mini-input flex-1 min-w-0';
+      en.setAttribute('data-sentence-en', '1');
+      en.placeholder = 'Example sentence in English';
+      en.value = pair.en || '';
+      en.addEventListener('input', () => {
+        const draft = state.entryExtras[i];
+        if (draft && draft.sentences[j]) draft.sentences[j].en = en.value;
+        updateExtrasCount(i);
+      });
+
+      top.append(num, en, extrasRemoveButton(() => removeEntrySentence(i, j)));
+
+      const ar = document.createElement('input');
+      ar.type = 'text';
+      ar.dir = 'rtl';
+      ar.className = 'mini-input arabic-input';
+      ar.setAttribute('data-sentence-ar', '1');
+      ar.placeholder = 'ترجمة الجملة بالعربي';
+      ar.value = pair.ar || '';
+      ar.addEventListener('input', () => {
+        const draft = state.entryExtras[i];
+        if (draft && draft.sentences[j]) draft.sentences[j].ar = ar.value;
+        updateExtrasCount(i);
+      });
+
+      wrap.append(top, ar);
+      return wrap;
+    }
+
+    function updateExtrasCount(i) {
+      const label = document.getElementById(`extras-count-${i}`);
+      if (!label) return;
+      const draft = state.entryExtras[i] || emptyEntryExtras();
+      const filledMeanings = normalizeMeanings(draft.meanings).length;
+      const filledSentences = normalizeSentences(draft.sentences).length;
+      const hasHint = Boolean(cleanText(draft.hint));
+      const bits = [];
+      if (filledMeanings) bits.push(`${filledMeanings} معنى إضافي`);
+      if (filledSentences) bits.push(`${filledSentences} جملة`);
+      if (hasHint) bits.push('حيلة');
+      label.textContent = bits.length ? bits.join(' · ') : 'معاني إضافية وجُمل وحيلة';
+    }
+
+    function renderEntryExtras(i) {
+      const box = document.getElementById(`extras-${i}`);
+      if (!box) return;
+      const draft = state.entryExtras[i] || emptyEntryExtras();
+      updateExtrasCount(i);
+
+      box.classList.toggle('hidden', !draft.open);
+      box.innerHTML = '';
+      if (!draft.open) return;
+
+      // --- Extra meanings
+      box.appendChild(extrasSectionTitle('معاني تانية للكلمة'));
+      box.appendChild(extrasHintLine('كل معنى في خانة لوحده، وهيظهروا على البطاقة مرقّمين ورا بعض.'));
+
+      const meaningsBox = document.createElement('div');
+      meaningsBox.className = 'space-y-1.5';
+      meaningsBox.id = `meanings-${i}`;
+      draft.meanings.forEach((value, j) => meaningsBox.appendChild(entryMeaningRow(i, j, value)));
+      box.appendChild(meaningsBox);
+      box.appendChild(extrasAddButton('+ معنى تاني', () => addEntryMeaning(i)));
+
+      // --- Example sentences
+      box.appendChild(extrasSectionTitle('جُمل أمثلة'));
+      box.appendChild(extrasHintLine('جملة بالإنجليزي وترجمتها. هتظهر مع الكلمة، وفي المراجعة هتترتب كلماتها.'));
+
+      const sentencesBox = document.createElement('div');
+      sentencesBox.className = 'space-y-2';
+      sentencesBox.id = `sentences-${i}`;
+      draft.sentences.forEach((value, j) => sentencesBox.appendChild(entrySentenceRow(i, j, value)));
+      box.appendChild(sentencesBox);
+      box.appendChild(extrasAddButton('+ جملة', () => addEntrySentence(i)));
+
+      // --- Memory trick
+      box.appendChild(extrasSectionTitle('حيلة تفتكر بيها'));
+      box.appendChild(extrasHintLine('حاجة قصيرة تساعدك تفتكر المعنى، زي ربط الكلمة بحاجة إنت عارفها.'));
+
+      const hintInput = document.createElement('input');
+      hintInput.type = 'text';
+      hintInput.id = `hint-input-${i}`;
+      hintInput.dir = 'rtl';
+      hintInput.className = 'mini-input arabic-input';
+      hintInput.placeholder = 'مثال: فكّر إن الكلمة جوّاها «...» فمعناها ...';
+      hintInput.value = draft.hint || '';
+      hintInput.addEventListener('input', () => {
+        const current = state.entryExtras[i];
+        if (current) current.hint = hintInput.value;
+        updateExtrasCount(i);
+      });
+      box.appendChild(hintInput);
+
+      box.appendChild(translationNote('الترجمة هنا جزء من التطبيق ولسه بيتطوّر، فممكن يبقى فيها أخطاء — راجعها قبل ما تحفظ.'));
+    }
+
+    function toggleEntryExtras(i) {
+      if (!state.entryExtras[i]) state.entryExtras[i] = emptyEntryExtras();
+      state.entryExtras[i].open = !state.entryExtras[i].open;
+      playTapSound();
+      renderEntryExtras(i);
+    }
+
+    function addEntryMeaning(i) {
+      if (!state.entryExtras[i]) state.entryExtras[i] = emptyEntryExtras();
+      state.entryExtras[i].open = true;
+      state.entryExtras[i].meanings.push('');
+      renderEntryExtras(i);
+      const inputs = document.querySelectorAll(`[data-meaning-row="${i}"] input`);
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+
+    function removeEntryMeaning(i, j) {
+      if (!state.entryExtras[i]) return;
+      state.entryExtras[i].meanings.splice(j, 1);
+      renderEntryExtras(i);
+    }
+
+    function addEntrySentence(i) {
+      if (!state.entryExtras[i]) state.entryExtras[i] = emptyEntryExtras();
+      state.entryExtras[i].open = true;
+      state.entryExtras[i].sentences.push({ en: '', ar: '' });
+      renderEntryExtras(i);
+      const rows = document.querySelectorAll(`[data-sentence-row="${i}"] [data-sentence-en]`);
+      if (rows.length) rows[rows.length - 1].focus();
+    }
+
+    function removeEntrySentence(i, j) {
+      if (!state.entryExtras[i]) return;
+      state.entryExtras[i].sentences.splice(j, 1);
+      renderEntryExtras(i);
+    }
+
+    // What one entry row holds right now: the word, its translation, and the extras.
+    function readEntryRow(i) {
+      const enEl = document.getElementById(`en-input-${i}`);
+      const arEl = document.getElementById(`ar-input-${i}`);
+      const draft = state.entryExtras[i] || emptyEntryExtras();
+      return {
+        en: cleanText(enEl ? enEl.value : ''),
+        ar: cleanText(arEl ? arEl.value : ''),
+        meanings: normalizeMeanings(draft.meanings),
+        sentences: normalizeSentences(draft.sentences),
+        hint: cleanText(draft.hint)
+      };
     }
 
     function speakText(text, btnEl = null) {
@@ -2614,6 +3295,34 @@
       speakText(enVal, btnEl);
     }
 
+    // Which language the box is reading: Arabic letters win when they are the majority.
+    function detectDirection(text) {
+      const value = String(text == null ? '' : text);
+      const arabic = (value.match(/[\u0600-\u06FF\u0750-\u077F]/g) || []).length;
+      const latin = (value.match(/[A-Za-z]/g) || []).length;
+      if (!arabic && !latin) return 'en';
+      return arabic > latin ? 'ar' : 'en';
+    }
+
+    function directionLabel(direction) {
+      return direction === 'ar' ? 'من العربي للإنجليزي' : 'من الإنجليزي للعربي';
+    }
+
+    // The free service, either way round.
+    async function fetchFreeTranslation(text, pair) {
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${pair}`);
+        const data = await res.json();
+        const translated = cleanText(data && data.responseData && data.responseData.translatedText);
+        if (translated && translated.toLowerCase() !== clean.toLowerCase()) return translated;
+      } catch (err) {
+        console.warn('[KN VOCAB] Free translation failed:', err);
+      }
+      return '';
+    }
+
     async function fetchArabicTranslation(text) {
       const clean = text.trim();
       const lower = clean.toLowerCase();
@@ -2637,15 +3346,21 @@
     async function translateSingleRow(idx) {
       const enInput = document.getElementById(`en-input-${idx}`);
       const arInput = document.getElementById(`ar-input-${idx}`);
-      const enText = enInput?.value.trim();
+      const enText = enInput ? enInput.value.trim() : '';
 
       if (!enText) {
-        notify('اكتب النص الإنجليزي الأول للترجمة', 'error');
+        notify('اكتب الكلمة بالإنجليزي الأول، وبعدها أطلب الترجمة.', 'error');
+        return;
+      }
+
+      // A translation he typed himself is never replaced by the automatic one.
+      if (arInput && arInput.value.trim()) {
+        notify('خانة الترجمة فيها كلام إنت كتبته، فسبتها زي ما هي. امسحها لو عايز الترجمة التلقائية.', 'neutral');
         return;
       }
 
       const prevPlaceholder = arInput.placeholder;
-      arInput.placeholder = 'جاري الترجمة...';
+      arInput.placeholder = 'بترجم...';
       arInput.classList.add('animate-pulse');
       const result = await fetchArabicTranslation(enText);
       arInput.classList.remove('animate-pulse');
@@ -2657,9 +3372,17 @@
         arInput.classList.remove('anim-pop');
         void arInput.offsetWidth;
         arInput.classList.add('anim-pop');
+        showRowTranslationNote(idx);
       } else {
-        notify('اكتب المعنى يدوياً لو الترجمة التلقائية مش متاحة', 'neutral');
+        notify('مش لاقي ترجمة تلقائية للكلمة دي، اكتبها بإيدك.', 'neutral');
       }
+    }
+
+    function showRowTranslationNote(idx) {
+      const note = document.getElementById(`trans-note-${idx}`);
+      if (!note) return;
+      note.textContent = 'دي ترجمة تلقائية مساعدة — التطبيق لسه بيتطوّر وممكن يبقى فيها أخطاء، راجعها بنفسك.';
+      note.classList.remove('hidden');
     }
 
     async function translateAllRows() {
@@ -2706,6 +3429,7 @@
           arInput.classList.remove('anim-pop');
           void arInput.offsetWidth;
           arInput.classList.add('anim-pop');
+          showRowTranslationNote(i);
           translatedCount++;
         } else {
           failed++;
@@ -2720,8 +3444,8 @@
       if (translatedCount > 0) {
         notify(
           failed > 0
-            ? `تمت ترجمة ${translatedCount}، و${failed} مش لاقي لهم ترجمة تلقائية — اكتبهم يدوي`
-            : `تمت ترجمة ${translatedCount} عناصر بنجاح`,
+            ? `ترجمت ${translatedCount}، و${failed} مش لاقي لهم ترجمة تلقائية — اكتبهم بإيدك`
+            : `ترجمت ${translatedCount} عناصر. راجعهم قبل ما تحفظ.`,
           failed > 0 ? 'neutral' : 'success'
         );
         return;
@@ -2732,41 +3456,123 @@
         return;
       }
       if (emptyEnglish === checked) {
-        notify('اكتب الكلمات بالإنجليزي الأول، وبعدها اضغط ترجمة الكل', 'neutral');
+        notify('اكتب الكلمات بالإنجليزي الأول، وبعدها اضغط ترجمة الكل.', 'neutral');
         return;
       }
       if (alreadyArabic > 0 && failed === 0) {
-        notify('كل الكلمات عندها ترجمة عربي بالفعل', 'neutral');
+        notify('كل الكلمات عندها ترجمة مكتوبة بالفعل، فمش غيرت حاجة.', 'neutral');
         return;
       }
-      notify(`مش لاقي ترجمة تلقائية لـ ${failed} كلمة. اكتب المعنى يدوي.`, 'error');
+      notify(`مش لاقي ترجمة تلقائية لـ ${failed} كلمة. اكتبها بإيدك.`, 'error');
     }
 
     function populateSampleItems() {
       const wordSamples = [
-        { en: 'Resilience', ar: 'المرونة والقدرة على التكيف' },
-        { en: 'Consistency', ar: 'الاستمرارية والثبات' },
-        { en: 'Opportunity', ar: 'فرصة' },
-        { en: 'Determination', ar: 'إصرار وعزيمة' },
-        { en: 'Achievement', ar: 'إنجاز' }
+        {
+          en: 'Resilience',
+          ar: 'المرونة',
+          meanings: ['قدرة إنك ترجع تقف تاني بعد صدمة', 'استحمال الضغط من غير ما تتكسر'],
+          sentences: [
+            { en: 'Her resilience helped her finish the year.', ar: 'مرونتها ساعدتها تخلّص السنة.' },
+            { en: 'Resilience grows with every hard day you survive.', ar: 'المرونة بتكبر مع كل يوم صعب تعدّي فيه.' }
+          ],
+          hint: 'فكّر فيها زي السوستة: تنضغط وترجع تفتح تاني. دي المرونة.'
+        },
+        {
+          en: 'Consistency',
+          ar: 'الاستمرارية',
+          meanings: ['الالتزام بنفس الشغل كل يوم', 'ثبات على حاجة واحدة'],
+          sentences: [
+            { en: 'Consistency beats talent when talent is lazy.', ar: 'الاستمرارية بتغلب الموهبة لما الموهوب يتكاسل.' }
+          ],
+          hint: 'جوّاها «كونستنت» يعني ثابت. ثابت كل يوم = استمرارية.'
+        },
+        {
+          en: 'Opportunity',
+          ar: 'فرصة',
+          meanings: ['موقف مناسب تعمل فيه حاجة', 'باب اتفتح لك'],
+          sentences: [
+            { en: 'Every day is a new opportunity.', ar: 'كل يوم فيه فرصة جديدة.' }
+          ],
+          hint: 'فكّر إن أولها «أوبن» = اتفتح. الباب اللي اتفتح لك ده فرصة.'
+        },
+        {
+          en: 'Determination',
+          ar: 'إصرار',
+          meanings: ['إنك تكمّل مهما حصل', 'عزيمة مش بتتراجع'],
+          sentences: [
+            { en: 'His determination got him through the exam.', ar: 'إصراره عدّاه في الامتحان.' }
+          ],
+          hint: 'جوّاها «تيرمينيت» = نهاية. اللي عنده إصرار يوصل للنهاية.'
+        },
+        {
+          en: 'Achievement',
+          ar: 'إنجاز',
+          meanings: ['حاجة كبيرة عملتها وخلصتها', 'حاجة وصلتلها بتعبك'],
+          sentences: [
+            { en: 'Finishing the book was a real achievement.', ar: 'إنه يخلّص الكتاب كان إنجاز حقيقي.' }
+          ],
+          hint: '«أتشيف» = حقّق. الإنجاز هو الحاجة اللي حقّقتها.'
+        }
       ];
+
       const sentenceSamples = [
-        { en: 'Practice makes perfect', ar: 'الممارسة المستمرة تصنع الإتقان' },
-        { en: 'Never give up on your goals', ar: 'لا تتخلى أبداً عن أهدافك' },
-        { en: 'Every day is a new opportunity', ar: 'كل يوم هو فرصة جديدة' },
-        { en: 'Consistency is the key to success', ar: 'الاستمرارية هي مفتاح النجاح' },
-        { en: 'Hard work always pays off', ar: 'العمل الجاد يؤتي ثماره دائماً' }
+        {
+          en: 'Practice makes perfect',
+          ar: 'الممارسة المستمرة تصنع الإتقان',
+          meanings: [],
+          sentences: [],
+          hint: 'كل مرة تعيد فيها، بتقرب من الإتقان خطوة. مفيش طريقة تانية.'
+        },
+        {
+          en: 'Never give up on your goals',
+          ar: 'لا تتخلى أبداً عن أهدافك',
+          meanings: [],
+          sentences: [],
+          hint: '«جيف أب» = تسيب. متسيبش هدفك مهما اتأخر.'
+        },
+        {
+          en: 'Every day is a new opportunity',
+          ar: 'كل يوم هو فرصة جديدة',
+          meanings: [],
+          sentences: [],
+          hint: '«نيو أوبورتونيتي» = فرصة جديدة. كل يوم بيبدأ من جديد.'
+        },
+        {
+          en: 'Consistency is the key to success',
+          ar: 'الاستمرارية هي مفتاح النجاح',
+          meanings: [],
+          sentences: [],
+          hint: 'المفتاح مش الموهبة، المفتاح إنك تكمل كل يوم.'
+        },
+        {
+          en: 'Hard work always pays off',
+          ar: 'العمل الجاد يؤتي ثماره دائماً',
+          meanings: [],
+          sentences: [],
+          hint: '«بايز أوف» = بيرجّع لك نتيجته. التعب بيرجّع في الآخر.'
+        }
       ];
 
       const pool = state.mode === 'words' ? wordSamples : sentenceSamples;
+
       for (let i = 0; i < state.count; i++) {
         const sample = pool[i % pool.length];
         const enInput = document.getElementById(`en-input-${i}`);
         const arInput = document.getElementById(`ar-input-${i}`);
         if (enInput) enInput.value = sample.en;
         if (arInput) arInput.value = sample.ar;
+
+        state.entryExtras[i] = {
+          meanings: sample.meanings.slice(),
+          sentences: sample.sentences.map(s => ({ en: s.en, ar: s.ar })),
+          hint: sample.hint || '',
+          open: i === 0
+        };
+        renderEntryExtras(i);
       }
-      notify('تم تعبئة أمثلة جاهزة للتدريب', 'success');
+
+      notify('مليت أمثلة جاهزة، وتحت أول كلمة فيه معاني وجُمل وحيلة.', 'success');
     }
 
     function submitEntryItems(e) {
@@ -2774,21 +3580,30 @@
       const items = [];
 
       for (let i = 0; i < state.count; i++) {
-        const en = document.getElementById(`en-input-${i}`)?.value.trim();
-        const ar = document.getElementById(`ar-input-${i}`)?.value.trim();
-        if (en && ar) {
-          items.push({
-            id: recordKey(state.mode, en),
-            en,
-            ar,
-            type: state.mode,
-            known: null
-          });
+        const row = readEntryRow(i);
+        if (!row.en) continue;
+
+        if (!row.ar) {
+          notify(`العنصر رقم ${i + 1} محتاج ترجمة بالعربي قبل ما تبدأ.`, 'error');
+          const arEl = document.getElementById(`ar-input-${i}`);
+          if (arEl) arEl.focus();
+          return;
         }
+
+        items.push({
+          id: recordKey(state.mode, row.en),
+          en: row.en,
+          ar: row.ar,
+          meanings: row.meanings,
+          sentences: row.sentences,
+          hint: row.hint,
+          type: state.mode,
+          known: null
+        });
       }
 
       if (items.length === 0) {
-        notify('من فضلك أدخل عنصر واحد على الأقل', 'error');
+        notify('اكتب عنصر واحد على الأقل: الكلمة بالإنجليزي وترجمتها.', 'error');
         return;
       }
 
@@ -2874,8 +3689,10 @@
         document.getElementById('fc-after')?.classList.add('hidden');
 
         document.getElementById('fc-front-word').textContent = item.en;
-        document.getElementById('fc-back-meaning').textContent = item.ar;
-        document.getElementById('fc-back-sub').textContent = item.en;
+        renderMeaningsInto(document.getElementById('fc-back-meanings'), item);
+        const backSub = document.getElementById('fc-back-sub');
+        if (backSub) backSub.textContent = item.en;
+        renderWordExtras(item);
       } else {
         state.mcqAnswered = false;
         document.getElementById('mcq-question-word').textContent = item.en;
@@ -2883,6 +3700,35 @@
       }
 
       speakText(item.en);
+    }
+
+    // Example sentences and the memory trick only show once the card is flipped,
+    // so the answer is never given away early.
+    function renderWordExtras(item) {
+      const panel = document.getElementById('fc-sentences');
+      const list = document.getElementById('fc-sentences-list');
+      const countEl = document.getElementById('fc-sentences-count');
+      const total = renderSentencesInto(list, item);
+
+      if (panel) {
+        panel.dataset.empty = total === 0 ? '1' : '';
+        panel.classList.add('hidden');
+      }
+      if (countEl) countEl.textContent = sentenceCountLabel(total);
+
+      const hintEl = document.getElementById('fc-hint');
+      renderHintInto(hintEl, item);
+      if (hintEl) {
+        hintEl.dataset.empty = hintEl.classList.contains('hidden') ? '1' : '';
+        hintEl.classList.add('hidden');
+      }
+    }
+
+    function syncWordExtrasVisibility(show) {
+      const panel = document.getElementById('fc-sentences');
+      const hintEl = document.getElementById('fc-hint');
+      if (panel && !panel.dataset.empty) panel.classList.toggle('hidden', !show);
+      if (hintEl && !hintEl.dataset.empty) hintEl.classList.toggle('hidden', !show);
     }
 
     function toggleFlashcardFlip() {
@@ -2894,6 +3740,7 @@
       } else {
         body.classList.remove('is-flipped');
       }
+      syncWordExtrasVisibility(state.cardFlipped);
     }
 
     function speakActiveWord(btnEl) {
@@ -3013,6 +3860,7 @@
       document.getElementById('fc-answer-banner')?.classList.add('hidden');
       document.getElementById('fc-actions')?.classList.remove('hidden');
       document.getElementById('fc-after')?.classList.add('hidden');
+      syncWordExtrasVisibility(false);
       playTapSound();
     }
 
@@ -3208,6 +4056,9 @@
         id: r.id,
         en: r.en,
         ar: r.ar,
+        meanings: normalizeMeanings(r.meanings),
+        sentences: normalizeSentences(r.sentences),
+        hint: cleanText(r.hint),
         type: r.type || 'words',
         known: null
       }));
@@ -3226,6 +4077,9 @@
       state.reviewFinalized = false;
       state.reviewMode = 'flashcards';
       state.reviewStage = 'en';
+      state.reviewSentIdx = 0;
+      state.reviewSkip = false;
+      state.reviewItemFailed = false;
       state.reviewFlipped = false;
       state.reviewAnswered = false;
       state.reviewKnown = null;
@@ -3295,6 +4149,8 @@
       state.reviewKnown = null;
       state.reviewFlipped = false;
       state.reviewStage = 'en';
+      state.reviewSentIdx = 0;
+      state.reviewSkip = false;
       state.reviewPassed = true;
       state.reviewSelected = [];
       state.reviewBank = [];
@@ -3337,7 +4193,11 @@
       if (donePanel) donePanel.classList.add('hidden');
       if (typeBadge) {
         typeBadge.classList.remove('hidden');
-        typeBadge.textContent = item.type === 'sentences' ? 'جملة' : 'كلمة';
+        const sentenceCount = itemSentences(item).length;
+        const kindLabel = item.type === 'sentences' ? 'جملة' : 'كلمة';
+        typeBadge.textContent = sentenceCount > 1
+          ? `${kindLabel} · ${sentenceCountLabel(sentenceCount)}`
+          : kindLabel;
       }
       if (counter) counter.textContent = `${state.reviewIdx + 1} / ${total}`;
       if (fill) fill.style.width = `${reviewProgressWidth()}%`;
@@ -3364,16 +4224,12 @@
           : 'font-en text-2xl sm:text-3xl font-extrabold text-white tracking-tight break-words drop-shadow-[0_0_15px_rgba(168,85,247,0.25)]';
       }
 
-      const back = document.getElementById('review-fc-back-meaning');
-      if (back) {
-        back.textContent = item.ar;
-        back.className = item.ar.length > 30
-          ? 'text-lg sm:text-2xl font-bold text-white mb-2 break-words'
-          : 'text-2xl sm:text-3xl font-bold text-white mb-2 break-words';
-      }
+      renderMeaningsInto(document.getElementById('review-fc-back-meanings'), item);
 
       const backSub = document.getElementById('review-fc-back-sub');
       if (backSub) backSub.textContent = item.en;
+
+      renderReviewExtras(item);
 
       document.getElementById('review-fc-banner')?.classList.add('hidden');
       document.getElementById('review-fc-actions')?.classList.remove('hidden');
@@ -3389,11 +4245,39 @@
       speakText(item.en);
     }
 
+    function renderReviewExtras(item) {
+      const panel = document.getElementById('review-fc-sentences');
+      const list = document.getElementById('review-fc-sentences-list');
+      const countEl = document.getElementById('review-fc-sentences-count');
+      const total = renderSentencesInto(list, item);
+
+      if (panel) {
+        panel.dataset.empty = total === 0 ? '1' : '';
+        panel.classList.add('hidden');
+      }
+      if (countEl) countEl.textContent = sentenceCountLabel(total);
+
+      const hintEl = document.getElementById('review-fc-hint');
+      renderHintInto(hintEl, item);
+      if (hintEl) {
+        hintEl.dataset.empty = hintEl.classList.contains('hidden') ? '1' : '';
+        hintEl.classList.add('hidden');
+      }
+    }
+
+    function syncReviewExtrasVisibility(show) {
+      const panel = document.getElementById('review-fc-sentences');
+      const hintEl = document.getElementById('review-fc-hint');
+      if (panel && !panel.dataset.empty) panel.classList.toggle('hidden', !show);
+      if (hintEl && !hintEl.dataset.empty) hintEl.classList.toggle('hidden', !show);
+    }
+
     function toggleReviewFlip() {
       state.reviewFlipped = !state.reviewFlipped;
       const body = document.getElementById('review-flashcard-body');
       if (!body) return;
       body.classList.toggle('is-flipped', state.reviewFlipped);
+      syncReviewExtrasVisibility(state.reviewFlipped);
       if (state.reviewFlipped) playTapSound();
     }
 
@@ -3414,6 +4298,7 @@
       // Flip to the meaning so he sees the answer.
       state.reviewFlipped = true;
       document.getElementById('review-flashcard-body')?.classList.add('is-flipped');
+      syncReviewExtrasVisibility(true);
 
       const banner = document.getElementById('review-fc-banner');
       if (banner) {
@@ -3436,38 +4321,91 @@
       if (fill) fill.style.width = `${reviewProgressWidth()}%`;
     }
 
+    function reviewSentenceTargets(item) {
+      return itemSentences(item);
+    }
+
+    function currentReviewSentence(item) {
+      const targets = reviewSentenceTargets(item);
+      return targets[state.reviewSentIdx] || null;
+    }
+
     function renderReviewSentence(item) {
       const isEnglishStage = state.reviewStage === 'en';
+      const targets = reviewSentenceTargets(item);
+      const pair = targets[state.reviewSentIdx] || null;
+
       state.reviewAnswered = false;
       state.reviewKnown = null;
-      state.reviewPassed = true;
+      state.reviewSelected = [];
+      state.reviewBank = [];
 
       const instruction = document.getElementById('review-sentence-instruction');
+      const prompt = document.getElementById('review-sentence-prompt');
+      const dropzone = document.getElementById('review-dropzone');
+      const bank = document.getElementById('review-wordbank');
+      const verifyBtn = document.getElementById('btn-review-verify');
+      const afterBox = document.getElementById('review-sentence-after');
+      const advanceBtn = document.getElementById('btn-review-advance');
+      const retryBtn = document.getElementById('btn-review-retry');
+      const banner = document.getElementById('review-sentence-banner');
+
+      // A word with no saved sentence has nothing to put in order: say it plainly and move on.
+      if (!pair) {
+        state.reviewSkip = true;
+        state.reviewAnswered = true;
+        if (instruction) instruction.textContent = 'الكلمة دي مفيش معاها جُمل محفوظة';
+        if (prompt) {
+          prompt.textContent = cleanText(item.en + (item.ar ? ' — ' + item.ar : ''));
+          prompt.className = 'text-base sm:text-lg font-bold text-white leading-snug';
+        }
+        if (dropzone) {
+          dropzone.dir = 'rtl';
+          dropzone.innerHTML = '<span class="text-xs text-slate-500">مفيش جُمل تترتب هنا. لو عايز تتمرّن على جُمل، ضيفها للكلمة من «تعديل العنصر».</span>';
+        }
+        if (bank) bank.innerHTML = '';
+        document.getElementById('review-answer-label')?.classList.add('hidden');
+        document.getElementById('review-bank-label')?.classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
+        if (verifyBtn) verifyBtn.classList.add('hidden');
+        if (afterBox) afterBox.classList.remove('hidden');
+        if (retryBtn) retryBtn.classList.add('hidden');
+        if (advanceBtn) advanceBtn.textContent = 'متابعة';
+        return;
+      }
+
+      state.reviewSkip = false;
+      if (retryBtn) retryBtn.classList.remove('hidden');
+      document.getElementById('review-answer-label')?.classList.remove('hidden');
+      document.getElementById('review-bank-label')?.classList.remove('hidden');
+
+      const stageLabel = targets.length > 1 ? ` (${state.reviewSentIdx + 1} من ${targets.length})` : '';
       if (instruction) {
         instruction.textContent = isEnglishStage
-          ? 'رتب الكلمات الإنجليزية لتكوين ترجمة الجملة التالية:'
-          : 'رتب الكلمات العربية لتكوين معنى الجملة الإنجليزية التالية:';
+          ? `رتّب الجملة دي بالإنجليزي${stageLabel}:`
+          : `رتّب ترجمتها بالعربي${stageLabel}:`;
       }
 
-      const prompt = document.getElementById('review-sentence-prompt');
       if (prompt) {
-        prompt.textContent = isEnglishStage ? item.ar : item.en;
+        prompt.textContent = isEnglishStage ? (pair.ar || pair.en) : pair.en;
         prompt.className = isEnglishStage
-          ? 'text-lg sm:text-xl font-bold text-white leading-snug'
-          : 'font-en text-lg sm:text-xl font-bold text-purple-200 leading-snug';
+          ? 'text-base sm:text-lg font-bold text-white leading-snug'
+          : 'font-en text-base sm:text-lg font-bold text-purple-200 leading-snug';
       }
 
-      const target = isEnglishStage ? item.en : item.ar;
-      const tokens = target.split(/\s+/).filter(Boolean);
+      const target = isEnglishStage ? pair.en : pair.ar;
+      const tokens = String(target).split(/\s+/).filter(Boolean);
       state.reviewSelected = [];
       state.reviewBank = shuffle(tokens.map((word, idx) => ({ uid: `${idx}_${word}`, word })));
 
-      document.getElementById('review-sentence-banner')?.classList.add('hidden');
-      document.getElementById('btn-review-verify')?.classList.remove('hidden');
-      document.getElementById('review-sentence-after')?.classList.add('hidden');
+      if (banner) banner.classList.add('hidden');
+      if (verifyBtn) verifyBtn.classList.remove('hidden');
+      if (afterBox) afterBox.classList.add('hidden');
 
-      const advanceBtn = document.getElementById('btn-review-advance');
-      if (advanceBtn) advanceBtn.textContent = isEnglishStage ? 'المرحلة التالية' : 'التالي';
+      if (advanceBtn) {
+        const moreSentences = state.reviewSentIdx + 1 < targets.length;
+        advanceBtn.textContent = isEnglishStage ? 'المرحلة التالية' : (moreSentences ? 'الجملة اللي بعدها' : 'متابعة');
+      }
 
       renderReviewTokenAreas();
 
@@ -3529,15 +4467,16 @@
 
     function verifyReviewSentence(event) {
       if (state.reviewSelected.length === 0) {
-        notify('رتب الكلمات الأول قبل التحقق', 'error');
+        notify('رتّب الكلمات الأول، وبعدها اضغط تحقق.', 'error');
         return;
       }
 
       const item = state.reviewItems[state.reviewIdx];
-      if (!item) return;
+      const pair = currentReviewSentence(item);
+      if (!item || !pair) return;
 
       const isEnglishStage = state.reviewStage === 'en';
-      const expected = isEnglishStage ? item.en : item.ar;
+      const expected = isEnglishStage ? pair.en : pair.ar;
       const userAnswer = state.reviewSelected.map(p => p.word).join(' ');
       const isCorrect = normalizeSentence(userAnswer) === normalizeSentence(expected);
 
@@ -3545,15 +4484,16 @@
       if (banner) {
         if (isCorrect) {
           banner.className = 'rounded-xl p-3.5 mb-4 border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 text-sm font-bold anim-pop';
-          banner.textContent = 'إجابة صحيحة! أحسنت الترتيب. تقدر تعيدها أو تكمل.';
+          banner.textContent = 'ظبطتها! تقدر تعيدها أو تكمل.';
           playCorrectSound();
           if (event) spawnPurpleConfetti(event.clientX, event.clientY);
-          if (isEnglishStage) speakText(item.en);
+          if (isEnglishStage) speakText(expected);
         } else {
           state.reviewPassed = false;
+          state.reviewItemFailed = true;
           banner.className = 'rounded-xl p-3.5 mb-4 border border-rose-500/40 bg-rose-950/50 text-rose-200 text-sm anim-shake';
           banner.innerHTML = `
-            <span class="font-bold block mb-1">الترتيب الصحيح هو:</span>
+            <span class="font-bold block mb-1">الترتيب الصح هو:</span>
             <span class="${isEnglishStage ? 'font-en text-left' : 'arabic-text'} font-bold text-white block">${escapeHtml(expected)}</span>
           `;
           playWrongSound();
@@ -3574,18 +4514,46 @@
       const item = state.reviewItems[state.reviewIdx];
       if (!item) return;
 
-      if (state.reviewStage === 'en') {
-        state.reviewStage = 'ar';
+      // Nothing to order for this word: just move on without marking it.
+      if (state.reviewSkip) {
+        state.reviewSkip = false;
+        state.reviewIdx++;
+        state.reviewStage = 'en';
+        state.reviewSentIdx = 0;
+        state.reviewAnswered = false;
+        state.reviewKnown = null;
+        state.reviewItemFailed = false;
         renderReviewItem();
         return;
       }
 
-      item.known = state.reviewPassed;
-      saveRecord(item, state.reviewPassed);
+      const targets = reviewSentenceTargets(item);
+
+      if (state.reviewStage === 'en') {
+        const pair = targets[state.reviewSentIdx];
+        if (pair && pair.ar) {
+          state.reviewStage = 'ar';
+          renderReviewItem();
+          return;
+        }
+      }
+
+      // More example sentences for the same word keep the item open.
+      if (state.reviewSentIdx + 1 < targets.length) {
+        state.reviewSentIdx++;
+        state.reviewStage = 'en';
+        renderReviewItem();
+        return;
+      }
+
+      item.known = !state.reviewItemFailed;
+      saveRecord(item, item.known);
       state.reviewIdx++;
       state.reviewStage = 'en';
+      state.reviewSentIdx = 0;
       state.reviewAnswered = false;
       state.reviewKnown = null;
+      state.reviewItemFailed = false;
       renderReviewItem();
     }
 
@@ -3596,6 +4564,7 @@
 
       state.reviewAnswered = false;
       state.reviewKnown = null;
+      state.reviewSkip = false;
       item.known = null;
       playTapSound();
 
@@ -3609,6 +4578,9 @@
     function nextReviewItem() {
       state.reviewIdx++;
       state.reviewStage = 'en';
+      state.reviewSentIdx = 0;
+      state.reviewSkip = false;
+      state.reviewItemFailed = false;
       state.reviewAnswered = false;
       state.reviewKnown = null;
       state.reviewPassed = true;
@@ -3767,6 +4739,12 @@
         id: key,
         en: item.en,
         ar: item.ar,
+        meanings: normalizeMeanings(item.meanings && item.meanings.length ? item.meanings : (existing && existing.meanings)),
+        sentences: normalizeSentences(item.sentences && item.sentences.length ? item.sentences : (existing && existing.sentences)),
+        hint: cleanText(item.hint != null && item.hint !== '' ? item.hint : (existing && existing.hint)),
+        note: cleanText(item.note != null && item.note !== '' ? item.note : (existing && existing.note)),
+        example: cleanText(item.example != null && item.example !== '' ? item.example : (existing && existing.example)),
+        exampleAr: cleanText(item.exampleAr != null && item.exampleAr !== '' ? item.exampleAr : (existing && existing.exampleAr)),
         type: item.type,
         mastered: Boolean(mastered),
         // The ladder step belongs to the session (planSessionStages), not to a single
@@ -3855,11 +4833,34 @@
         speakBtn.addEventListener('click', () => speakText(rec.en, speakBtn));
         enLine.append(enEl, speakBtn);
 
-        const arEl = document.createElement('p');
-        arEl.className = 'arabic-text text-xs text-slate-400 mt-0.5 truncate';
-        arEl.textContent = rec.ar || '';
+        const meaningsEl = document.createElement('div');
+        meaningsEl.className = 'mt-1';
+        renderMeaningsInto(meaningsEl, rec, { compact: true });
 
-        textWrap.append(enLine, arEl);
+        textWrap.append(enLine, meaningsEl);
+
+        const sentenceCount = itemSentences(rec).length;
+        const hasHint = Boolean(itemHint(rec));
+        if (sentenceCount || hasHint) {
+          const chips = document.createElement('div');
+          chips.className = 'flex items-center gap-1.5 mt-1.5 flex-wrap';
+
+          if (sentenceCount) {
+            const chip = document.createElement('span');
+            chip.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-950/70 text-purple-300 border border-purple-500/30';
+            chip.textContent = sentenceCountLabel(sentenceCount);
+            chips.appendChild(chip);
+          }
+
+          if (hasHint) {
+            const chip = document.createElement('span');
+            chip.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-fuchsia-950/60 text-fuchsia-300 border border-fuchsia-500/30';
+            chip.textContent = 'فيها حيلة';
+            chips.appendChild(chip);
+          }
+
+          textWrap.appendChild(chips);
+        }
 
         const actions = document.createElement('div');
         actions.className = 'flex items-center gap-1.5 shrink-0';
@@ -3891,6 +4892,881 @@
       });
     }
 
+    // ==================== DICTIONARY (القاموس) ====================
+    // A plain dictionary of everything saved: alphabetical, searchable, readable in full,
+    // with pronunciation and optional AI help (a Gemini key the user saves himself).
+    const GEMINI_KEY_STORAGE = 'kn_vocab_gemini_key';
+    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    const AI_KEY_LINK_LINE = 'محتاجة مفتاح جوجل اختياري، وتقدر تجيبه مجانًا من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline hover:text-white">aistudio.google.com/apikey</a>.';
+    const FREE_TRANSLATE_NOTE = 'دي ترجمة عادية مجانية من غير أي مفتاح، وبتشتغل في الاتجاهين. لو حطيت المفتاح الاختياري هتجيلك بالعامية المصرية، والمفتاح بتجيبه من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline hover:text-white">aistudio.google.com/apikey</a>.';
+    const KEY_TRANSLATE_NOTE = 'بيستخدم مفتاح جوجل المحفوظ عندك، ولو حصلت مشكلة بيرجع للترجمة المجانية.';
+    const AI_NO_KEY_MESSAGE = 'الزرار ده محتاج مفتاح جوجل اختياري. تقدر تجيبه مجانًا من aistudio.google.com/apikey وتحطه في «إعدادات الذكاء الاصطناعي» تحت الكلمات. كل حاجة تانية في القاموس شغالة من غيره عادي.';
+    const AI_FAILED_MESSAGE = 'الخدمة مش راضية ترد دلوقتي. اتأكد من النت وجرّب تاني بعد شوية.';
+
+    function itemNote(item) {
+      return cleanText(item && item.note);
+    }
+
+    function itemExample(item) {
+      const en = cleanText(item && item.example);
+      const ar = cleanText(item && item.exampleAr);
+      if (!en && !ar) return null;
+      return { en: en, ar: ar };
+    }
+
+    // Arabic search has to survive how he actually types: no hamza, ه instead of ة, ي instead of ى.
+    function dictionaryNorm(text) {
+      return String(text == null ? '' : text)
+        .toLowerCase()
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/[ؤئ]/g, 'ء')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function dictionaryRecords() {
+      return state.records
+        .filter(rec => rec && rec.en && rec.ar)
+        .slice()
+        .sort((a, b) => String(a.en).localeCompare(String(b.en), 'en', { sensitivity: 'base' }));
+    }
+
+    function dictionaryMatches(rec, query) {
+      const q = dictionaryNorm(query);
+      if (!q) return true;
+      const fields = [rec.en, rec.ar].concat(itemMeanings(rec));
+      return fields.some(field => dictionaryNorm(field).indexOf(q) !== -1);
+    }
+
+    function onDictionarySearch(value) {
+      state.dictionaryQuery = value || '';
+      const clearBtn = document.getElementById('dictionary-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.dictionaryQuery);
+      renderDictionary();
+    }
+
+    function clearDictionarySearch() {
+      const input = document.getElementById('dictionary-search');
+      if (input) input.value = '';
+      onDictionarySearch('');
+      if (input) input.focus();
+    }
+
+    function refreshDictionaryIfVisible() {
+      const view = document.getElementById('view-dictionary');
+      if (view && !view.classList.contains('hidden')) renderDictionary();
+    }
+
+    function dictionarySpeakerButton(text, big) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.title = 'اسمع النطق';
+      btn.setAttribute('aria-label', 'اسمع النطق');
+      btn.className = (big
+        ? 'w-9 h-9 rounded-xl '
+        : 'w-7 h-7 rounded-lg ') +
+        'bg-[#131020] border border-purple-500/25 text-purple-300 hover:bg-purple-950/60 hover:border-purple-400 flex items-center justify-center shrink-0 transition';
+      btn.innerHTML = '<svg class="' + (big ? 'w-4 h-4' : 'w-3.5 h-3.5') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      btn.addEventListener('click', event => {
+        event.stopPropagation();
+        speakText(text, btn);
+      });
+      return btn;
+    }
+
+    function renderDictionary() {
+      const listWrap = document.getElementById('dictionary-list-wrap');
+      const detailWrap = document.getElementById('dictionary-detail');
+      if (!listWrap || !detailWrap) return;
+
+      renderGeminiStatus();
+
+      const all = dictionaryRecords();
+      const pill = document.getElementById('dictionary-count-pill');
+      if (pill) pill.textContent = String(all.length);
+
+      if (state.dictionaryOpenId) {
+        const openRec = all.find(rec => rec.id === state.dictionaryOpenId);
+        if (openRec) {
+          listWrap.classList.add('hidden');
+          detailWrap.classList.remove('hidden');
+          renderDictionaryDetail(openRec, detailWrap);
+          return;
+        }
+        // The word was deleted or renamed away: fall back to the list.
+        state.dictionaryOpenId = null;
+      }
+
+      listWrap.classList.remove('hidden');
+      detailWrap.classList.add('hidden');
+      detailWrap.innerHTML = '';
+
+      const list = document.getElementById('dictionary-list');
+      const note = document.getElementById('dictionary-search-note');
+      if (!list) return;
+      list.innerHTML = '';
+
+      if (all.length === 0) {
+        if (note) {
+          note.classList.add('hidden');
+          note.textContent = '';
+        }
+        const empty = document.createElement('div');
+        empty.className = 'p-6 rounded-xl border border-dashed border-purple-500/25 text-center';
+        empty.innerHTML = `
+          <p class="text-sm font-bold text-white mb-1">القاموس لسه فاضي</p>
+          <p class="note-line mb-4">لسه مفيش كلمات أو جُمل محفوظة. ابدأ أول جلسة، وأي حاجة تحفظها هتلاقيها هنا بمعانيها وجُملها.</p>
+        `;
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'px-5 py-2.5 rounded-xl btn-purple-glow text-white font-bold text-sm';
+        startBtn.textContent = 'ابدأ أول جلسة';
+        startBtn.addEventListener('click', goHome);
+        empty.appendChild(startBtn);
+        list.appendChild(empty);
+        return;
+      }
+
+      const query = cleanText(state.dictionaryQuery);
+      const matched = all.filter(rec => dictionaryMatches(rec, query));
+
+      if (note) {
+        if (query && matched.length) {
+          note.classList.remove('hidden');
+          note.textContent = `البحث عن «${query}» لقى ${matched.length} ${matched.length === 1 ? 'نتيجة' : 'نتائج'}.`;
+        } else {
+          note.classList.add('hidden');
+          note.textContent = '';
+        }
+      }
+
+      if (matched.length === 0) {
+        const none = document.createElement('div');
+        none.className = 'p-6 rounded-xl border border-dashed border-purple-500/25 text-center';
+        none.innerHTML = `
+          <p class="text-sm font-bold text-white mb-1">مفيش حاجة مطابقة للبحث</p>
+          <p class="note-line mb-4">جرّب تكتب جزء من الكلمة بالإنجليزي، أو تكتب المعنى بالعربي.</p>
+        `;
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'px-4 py-2 rounded-xl bg-[#131020] border border-purple-500/30 text-xs font-bold text-purple-200 hover:bg-purple-950/60 transition';
+        clearBtn.textContent = 'امسح البحث';
+        clearBtn.addEventListener('click', clearDictionarySearch);
+        none.appendChild(clearBtn);
+        list.appendChild(none);
+        return;
+      }
+
+      matched.forEach(rec => list.appendChild(dictionaryRow(rec)));
+    }
+
+    function dictionaryRow(rec) {
+      const row = document.createElement('div');
+      row.className = 'w-full text-right p-3.5 rounded-xl bg-[#07060B]/85 border border-purple-500/20 hover:border-purple-400/60 hover:bg-[#19152B]/90 transition cursor-pointer';
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.addEventListener('click', () => openDictionaryWord(rec.id));
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openDictionaryWord(rec.id);
+        }
+      });
+
+      const main = document.createElement('div');
+      main.className = 'min-w-0 flex-1';
+
+      const titleLine = document.createElement('div');
+      titleLine.className = 'flex items-start gap-1.5 flex-wrap';
+      const word = document.createElement('span');
+      word.className = 'font-en text-base font-bold text-white break-words leading-snug';
+      word.textContent = rec.en;
+      const typeChip = document.createElement('span');
+      typeChip.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-purple-950/70 text-purple-300 border border-purple-500/30 mt-0.5';
+      typeChip.textContent = rec.type === 'sentences' ? 'جملة' : 'كلمة';
+      titleLine.append(word, typeChip, dictionarySpeakerButton(rec.en, false));
+
+      const meanings = document.createElement('div');
+      meanings.className = 'mt-1.5';
+      renderMeaningsInto(meanings, rec, { compact: true });
+
+      main.append(titleLine, meanings);
+
+      const note = itemNote(rec);
+      if (note) {
+        const noteBox = document.createElement('div');
+        noteBox.className = 'mt-2';
+        const label = document.createElement('span');
+        label.className = 'block text-[10px] font-bold text-fuchsia-300/90 mb-0.5';
+        label.textContent = 'بالمصري';
+        const text = document.createElement('p');
+        text.className = 'arabic-text dict-note text-xs text-slate-300 leading-relaxed';
+        text.textContent = note;
+        noteBox.append(label, text);
+        main.appendChild(noteBox);
+      }
+
+      if (itemSentences(rec).length) {
+        const sBox = document.createElement('div');
+        sBox.className = 'mt-2 space-y-1.5';
+        renderSentencesInto(sBox, rec);
+        main.appendChild(sBox);
+      }
+
+      const example = itemExample(rec);
+      if (example) {
+        const eBox = document.createElement('div');
+        eBox.className = 'sentence-card mt-1.5';
+        if (example.en) {
+          const en = document.createElement('p');
+          en.className = 'sentence-en';
+          en.textContent = example.en;
+          eBox.appendChild(en);
+        }
+        if (example.ar) {
+          const ar = document.createElement('p');
+          ar.className = 'sentence-ar arabic-text';
+          ar.textContent = example.ar;
+          eBox.appendChild(ar);
+        }
+        main.appendChild(eBox);
+      }
+
+      if (itemHint(rec)) {
+        const hBox = document.createElement('div');
+        hBox.className = 'hint-box mt-2';
+        renderHintInto(hBox, rec);
+        main.appendChild(hBox);
+      }
+
+      row.appendChild(main);
+      return row;
+    }
+
+    function openDictionaryWord(recordId) {
+      if (!recordId) return;
+      state.dictionaryOpenId = recordId;
+      renderDictionary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeDictionaryWord() {
+      state.dictionaryOpenId = null;
+      renderDictionary();
+    }
+
+    function renderDictionaryDetail(rec, container) {
+      container.innerHTML = '';
+
+      const bar = document.createElement('div');
+      bar.className = 'flex items-center justify-between gap-2 mb-3';
+
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'inline-flex items-center gap-1 text-xs font-semibold text-purple-300/80 hover:text-white transition';
+      back.innerHTML = '<svg class="w-4 h-4 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>رجوع للقاموس</span>';
+      back.addEventListener('click', closeDictionaryWord);
+
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#131020] border border-purple-500/30 text-xs font-bold text-purple-200 hover:bg-purple-950/60 hover:border-purple-400 transition';
+      edit.innerHTML = '<svg class="w-3.5 h-3.5 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>تعديل</span>';
+      edit.addEventListener('click', () => openRecordEditor(rec.id));
+
+      bar.append(back, edit);
+      container.appendChild(bar);
+
+      const card = document.createElement('div');
+      card.className = 'rounded-xl bg-[#07060B]/85 border border-purple-500/25 p-4';
+
+      const head = document.createElement('div');
+      head.className = 'flex items-start justify-between gap-2';
+
+      const headText = document.createElement('div');
+      headText.className = 'min-w-0 flex-1';
+
+      const word = document.createElement('h3');
+      word.className = 'font-en text-2xl font-extrabold text-white break-words leading-tight';
+      word.textContent = rec.en;
+      headText.appendChild(word);
+
+      const chips = document.createElement('div');
+      chips.className = 'flex items-center gap-1.5 flex-wrap mt-2';
+      const typeChip = document.createElement('span');
+      typeChip.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-950/70 text-purple-300 border border-purple-500/30';
+      typeChip.textContent = rec.type === 'sentences' ? 'جملة' : 'كلمة';
+      const statusChip = document.createElement('span');
+      statusChip.className = rec.mastered
+        ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-500/35'
+        : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-950/60 text-rose-300 border border-rose-500/35';
+      statusChip.textContent = rec.mastered ? 'محفوظة' : 'محتاجة مراجعة';
+      chips.append(typeChip, statusChip);
+      headText.appendChild(chips);
+
+      head.append(headText, dictionarySpeakerButton(rec.en, true));
+      card.appendChild(head);
+
+      const meaningsLabel = document.createElement('p');
+      meaningsLabel.className = 'text-[11px] font-bold text-purple-300/90 mt-4 mb-1.5';
+      meaningsLabel.textContent = 'الترجمة والمعاني';
+      card.appendChild(meaningsLabel);
+      const meanings = document.createElement('div');
+      card.appendChild(meanings);
+      renderMeaningsInto(meanings, rec);
+
+      const note = itemNote(rec);
+      if (note) {
+        const noteBox = document.createElement('div');
+        noteBox.className = 'mt-4';
+        const noteLabel = document.createElement('p');
+        noteLabel.className = 'text-[11px] font-bold text-fuchsia-300/90 mb-1';
+        noteLabel.textContent = 'الوصف بالمصري';
+        const noteText = document.createElement('p');
+        noteText.className = 'arabic-text text-sm text-slate-200 leading-relaxed';
+        noteText.textContent = note;
+        noteBox.append(noteLabel, noteText);
+        card.appendChild(noteBox);
+      }
+
+      const sentences = itemSentences(rec);
+      if (sentences.length) {
+        const sLabel = document.createElement('p');
+        sLabel.className = 'text-[11px] font-bold text-purple-300/90 mt-4 mb-1.5';
+        sLabel.textContent = `جُمل أمثلة (${sentenceCountLabel(sentences.length)})`;
+        const sBox = document.createElement('div');
+        sBox.className = 'space-y-1.5';
+        card.append(sLabel, sBox);
+        renderSentencesInto(sBox, rec);
+      }
+
+      const example = itemExample(rec);
+      if (example) {
+        const eLabel = document.createElement('p');
+        eLabel.className = 'text-[11px] font-bold text-purple-300/90 mt-4 mb-1.5';
+        eLabel.textContent = 'مثال';
+        const eBox = document.createElement('div');
+        eBox.className = 'sentence-card';
+        if (example.en) {
+          const en = document.createElement('p');
+          en.className = 'sentence-en';
+          en.textContent = example.en;
+          eBox.appendChild(en);
+        }
+        if (example.ar) {
+          const ar = document.createElement('p');
+          ar.className = 'sentence-ar arabic-text';
+          ar.textContent = example.ar;
+          eBox.appendChild(ar);
+        }
+        card.append(eLabel, eBox);
+      }
+
+      if (itemHint(rec)) {
+        const hBox = document.createElement('div');
+        hBox.className = 'hint-box mt-4';
+        card.appendChild(hBox);
+        renderHintInto(hBox, rec);
+      }
+
+      const aiBtn = document.createElement('button');
+      aiBtn.type = 'button';
+      aiBtn.className = 'w-full mt-4 py-2.5 rounded-xl bg-purple-950/60 border border-purple-500/35 text-purple-200 hover:bg-purple-900/60 hover:border-purple-400 font-bold text-xs transition flex items-center justify-center gap-1.5';
+      aiBtn.innerHTML = '<svg class="w-3.5 h-3.5 stroke-[1.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg><span>اعملهالي: وصف بالمصري + مثال</span>';
+      aiBtn.addEventListener('click', () => generateWordExtras(rec.id, aiBtn));
+      card.appendChild(aiBtn);
+
+      const aiNote = document.createElement('p');
+      aiNote.className = 'note-line mt-1.5 text-center';
+      if (hasGeminiKey()) {
+        aiNote.textContent = 'بيستخدم مفتاح جوجل المحفوظ في إعدادات الذكاء الاصطناعي. راجع اللي بيكتبه، ممكن يبقى فيه غلط.';
+      } else {
+        aiNote.innerHTML = AI_KEY_LINK_LINE;
+      }
+      card.appendChild(aiNote);
+
+      container.appendChild(card);
+      container.appendChild(translationNote());
+    }
+
+    // ==================== AI HELP (Gemini, key kept in this browser) ====================
+    function geminiKey() {
+      try {
+        return cleanText(localStorage.getItem(GEMINI_KEY_STORAGE) || '');
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function hasGeminiKey() {
+      return Boolean(geminiKey());
+    }
+
+    function renderGeminiStatus() {
+      const key = geminiKey();
+      const status = document.getElementById('gemini-key-status');
+      if (status) {
+        status.textContent = key
+          ? `المفتاح محفوظ في المتصفح ده (بينتهي بـ ${key.slice(-4)}).`
+          : 'مفيش مفتاح محفوظ دلوقتي. القاموس شغال عادي من غيره، بس اللي محتاج مفتاح هيرفض ويقولك.';
+      }
+      const sentenceNote = document.getElementById('dict-sentence-key-note');
+      if (sentenceNote) {
+        sentenceNote.classList.remove('hidden');
+        sentenceNote.innerHTML = key ? KEY_TRANSLATE_NOTE : FREE_TRANSLATE_NOTE;
+      }
+    }
+
+    function toggleAiSettings() {
+      const body = document.getElementById('ai-settings-body');
+      const chevron = document.getElementById('ai-settings-chevron');
+      if (!body) return;
+      const willOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !willOpen);
+      if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : '';
+    }
+
+    function openAiSettings() {
+      const body = document.getElementById('ai-settings-body');
+      const chevron = document.getElementById('ai-settings-chevron');
+      if (!body) return;
+      body.classList.remove('hidden');
+      if (chevron) chevron.style.transform = 'rotate(180deg)';
+      const input = document.getElementById('gemini-key-input');
+      if (input) input.focus();
+    }
+
+    function saveGeminiKey() {
+      const input = document.getElementById('gemini-key-input');
+      const value = input ? input.value.trim() : '';
+      if (!value) {
+        notify('الصق المفتاح في الخانة الأول.', 'error');
+        return;
+      }
+      if (value.length < 20 || /\s/.test(value)) {
+        notify('المفتاح شكله مش مظبوط. اتأكد إنك لصقت المفتاح كله من غير مسافات.', 'error');
+        return;
+      }
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, value);
+      } catch (err) {
+        notify('المتصفح مش سامح بالحفظ هنا. جرّب من نافذة عادية مش خاصة.', 'error');
+        return;
+      }
+      if (input) input.value = '';
+      renderGeminiStatus();
+      notify('اتحفظ المفتاح في المتصفح ده.', 'success');
+    }
+
+    function clearGeminiKey() {
+      try {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (err) {
+        console.warn('Key clear failed:', err);
+      }
+      const input = document.getElementById('gemini-key-input');
+      if (input) input.value = '';
+      renderGeminiStatus();
+      notify('اتمسح المفتاح.', 'neutral');
+    }
+
+    function geminiError(code, message, status, detail) {
+      const err = new Error(message || code);
+      err.code = code;
+      if (status) err.status = status;
+      if (detail) err.detail = detail;
+      return err;
+    }
+
+    // The API's own words, short enough to sit in a toast.
+    function aiDetailTail(err) {
+      const detail = cleanText(err && err.detail);
+      if (!detail) return '';
+      return detail.length > 80 ? `${detail.slice(0, 80)}…` : detail;
+    }
+
+    function aiErrorMessage(err) {
+      const code = err && err.code;
+      const status = err && err.status;
+      const tail = aiDetailTail(err);
+      if (code === 'NO_KEY') return AI_NO_KEY_MESSAGE;
+      if (code === 'BAD_KEY') return 'مفتاح جوجل اللي محفوظ مرفوض: يا إما المفتاح غلط، يا إما انتهت صلاحيته. اعمله مفتاح جديد من aistudio.google.com/apikey.';
+      if (code === 'RESTRICTED') {
+        const base = 'المفتاح محفوظ بس عليه قيود: يا إما مقفول على مواقع معينة، يا إما على Referer. اعمل مفتاح جديد من غير قيود من AI Studio.';
+        return tail ? `${base} (${tail})` : base;
+      }
+      if (code === 'MODELS') return 'المفتاح شغال بس موديلات جوجل مش مفتوحة عليه. جرّب مفتاح تاني من AI Studio.';
+      if (code === 'RATE') return 'المفتاح وصل لحد الاستخدام المسموح دلوقتي. استنى دقيقة وجرّب تاني.';
+      if (code === 'EMPTY') return 'جوجل ردت بإجابة فاضية. جرّب تاني بعد شوية.';
+      if (code === 'HTTP') {
+        const head = status ? `جوجل ردت بخطأ ${status}` : 'جوجل ردت بخطأ';
+        return tail ? `${head}: ${tail}` : head;
+      }
+      return AI_FAILED_MESSAGE;
+    }
+
+    // One short phrase for the answer box when the free translation steps in.
+    function aiShortReason(err) {
+      const code = err && err.code;
+      if (code === 'BAD_KEY') return 'مفتاحك مرفوض';
+      if (code === 'RESTRICTED') return 'مفتاحك عليه قيود';
+      if (code === 'MODELS') return 'الموديلات مش مفتوحة على مفتاحك';
+      if (code === 'RATE') return 'مفتاحك وصل لحد الاستخدام';
+      if (code === 'EMPTY') return 'جوجل ردت فاضي';
+      if (code === 'HTTP') return err.status ? `جوجل ردت بخطأ ${err.status}` : 'جوجل ردت بخطأ';
+      return 'مفيش اتصال بجوجل';
+    }
+
+    async function callGemini(prompt, maxTokens) {
+      const key = geminiKey();
+      if (!key) throw Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' });
+
+      let lastError = null;
+      let notFoundCount = 0;
+      for (let i = 0; i < GEMINI_MODELS.length; i += 1) {
+        const model = GEMINI_MODELS[i];
+        let res;
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.6, maxOutputTokens: maxTokens || 500 }
+            })
+          });
+        } catch (err) {
+          console.warn('[KN VOCAB] Gemini network error:', err);
+          throw geminiError('FAILED', 'NETWORK');
+        }
+
+        if (res.ok) {
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (err) {
+            data = null;
+          }
+          const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+          const text = parts.map(part => (part && part.text ? part.text : '')).join('').trim();
+          if (text) return text;
+          console.warn('[KN VOCAB] Gemini empty reply from', model, data);
+          lastError = geminiError('EMPTY', 'EMPTY');
+          continue;
+        }
+
+        let detail = '';
+        try {
+          const body = await res.json();
+          detail = (body && body.error && body.error.message) || '';
+        } catch (err) {
+          detail = '';
+        }
+        console.warn(`[KN VOCAB] Gemini ${model} responded ${res.status}:`, detail || '(no detail)');
+
+        if (/api key not valid|api_key_invalid|invalid api key|API key expired|API_KEY_EXPIRED/i.test(detail)) {
+          throw geminiError('BAD_KEY', 'BAD_KEY', res.status, detail);
+        }
+        if (res.status === 403 || /referer|referrer|API restrictions|restricted|PERMISSION_DENIED|SERVICE_DISABLED/i.test(detail)) {
+          throw geminiError('RESTRICTED', 'RESTRICTED', res.status, detail);
+        }
+        if (res.status === 429) {
+          throw geminiError('RATE', 'RATE', res.status, detail);
+        }
+        if (res.status === 404) {
+          // This model is not open on his key: try the next one.
+          notFoundCount += 1;
+          lastError = geminiError('HTTP', detail || 'NOT_FOUND', res.status, detail);
+          continue;
+        }
+        throw geminiError('HTTP', detail || ('HTTP ' + res.status), res.status, detail);
+      }
+      if (notFoundCount === GEMINI_MODELS.length) {
+        throw geminiError('MODELS', 'MODELS', 404, lastError && lastError.detail);
+      }
+      throw lastError || geminiError('FAILED', 'FAILED');
+    }
+
+    function parseGeminiJson(raw) {
+      let text = String(raw || '').trim();
+      text = text.replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+      const start = text.indexOf('{');
+      const end = text.lastIndexOf('}');
+      if (start >= 0 && end > start) text = text.slice(start, end + 1);
+      try {
+        const parsed = JSON.parse(text);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function buildWordPrompt(rec) {
+      const meanings = itemMeanings(rec).join(' / ');
+      return [
+        'إنت بتساعد طالب مصري في تانية بكالوريا بيحفظ كلمات وجُمل إنجليزي.',
+        `الكلمة أو الجملة: "${rec.en}"`,
+        meanings ? `معناها بالعربي: "${meanings}"` : '',
+        'اكتب بالعامية المصرية البسيطة جدًا، من غير فصحى ومن غير كلام كبير.',
+        'رجّع JSON بس، بالشكل ده بالظبط:',
+        '{"note": "شرح معنى الكلمة بالعامية المصرية في جملة أو جملتين قصيرين", "example": "one short easy English sentence that uses it", "exampleAr": "ترجمة الجملة دي بالعامية المصرية"}',
+        'ممنوع أي كلام قبل الـ JSON أو بعده، وممنوع تستخدم علامات ```.'
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildSentencePrompt(sentence, direction) {
+      if (direction === 'ar') {
+        return [
+          'إنت بتساعد طالب مصري في تانية بكالوريا يكتب بالإنجليزي اللي هو عارفه بالعربي.',
+          `الكلام بالعربي: "${sentence}"`,
+          'اكتب المقابل بالإنجليزي بأبسط وأشهر صيغة، اللي حد إنجليزي بيفهمها فورًا.',
+          'لو فيه كلمة عربي صعبة، اشرحها بالعامية المصرية في سطر قصير.',
+          'رجّع JSON بس، بالشكل ده بالظبط:',
+          '{"meaning": "the English equivalent, one short phrase", "words": "شرح أي كلمة صعبة بالعامية المصرية، أو سيبها فاضية"}',
+          'ممنوع أي كلام قبل الـ JSON أو بعده، وممنوع تستخدم علامات ```.'
+        ].join('\n');
+      }
+      return [
+        'إنت بتساعد طالب مصري في تانية بكالوريا يفهم جُمل إنجليزي.',
+        `الجملة: "${sentence}"`,
+        'اكتب معناها بالعامية المصرية البسيطة، وفسّر أي كلمة صعبة فيها في سطر قصير.',
+        'رجّع JSON بس، بالشكل ده بالظبط:',
+        '{"meaning": "معنى الجملة بالعامية المصرية", "words": "الكلمات الصعبة ومعناها بالعامية، مفصولة بفاصلة"}',
+        'ممنوع أي كلام قبل الـ JSON أو بعده، وممنوع تستخدم علامات ```.'
+      ].join('\n');
+    }
+
+    async function generateWordExtras(recordId, btn) {
+      const rec = state.records.find(r => r.id === recordId);
+      if (!rec) return;
+      if (!hasGeminiKey()) {
+        notify(AI_NO_KEY_MESSAGE, 'error');
+        openAiSettings();
+        return;
+      }
+
+      const originalLabel = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+        btn.textContent = 'بيجهز...';
+      }
+
+      try {
+        const raw = await callGemini(buildWordPrompt(rec), 500);
+        const parsed = parseGeminiJson(raw);
+        const note = cleanText(parsed.note || parsed.description || '');
+        const example = cleanText(parsed.example || '');
+        const exampleAr = cleanText(parsed.exampleAr || parsed.example_ar || parsed.exampleMeaning || '');
+        if (!note && !example) throw Object.assign(new Error('EMPTY'), { code: 'EMPTY' });
+
+        const idx = state.records.findIndex(r => r.id === recordId);
+        if (idx >= 0) {
+          const current = state.records[idx];
+          state.records[idx] = normalizeRecord(Object.assign({}, current, {
+            note: note || current.note,
+            example: example || current.example,
+            exampleAr: exampleAr || current.exampleAr,
+            updatedAt: Date.now()
+          }));
+        }
+        persistData();
+        notify('جاهز. راجع الوصف والمثال وعدّلهم لو عايز.', 'success');
+      } catch (err) {
+        notify(aiErrorMessage(err), 'error');
+      }
+
+      if (btn) {
+        btn.innerHTML = originalLabel;
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    async function translateDictionarySentence() {
+      const input = document.getElementById('dict-sentence-input');
+      const btn = document.getElementById('dict-sentence-btn');
+      const sentence = input ? input.value.trim() : '';
+      if (!sentence) {
+        notify('اكتب الجملة الإنجليزي الأول.', 'error');
+        if (input) input.focus();
+        return;
+      }
+      const originalLabel = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+        btn.textContent = 'بيترجم...';
+      }
+
+      const direction = detectDirection(sentence);
+      const pair = direction === 'ar' ? 'ar|en' : 'en|ar';
+      let meaning = '';
+      let words = '';
+      let source = 'free';
+      let aiFailure = null;
+
+      // With his own key the Egyptian colloquial version comes first.
+      if (hasGeminiKey()) {
+        try {
+          const raw = await callGemini(buildSentencePrompt(sentence, direction), 400);
+          const parsed = parseGeminiJson(raw);
+          meaning = cleanText(parsed.meaning || parsed.ar || parsed.translation || '');
+          words = cleanText(parsed.words || parsed.vocabulary || '');
+          if (!meaning) throw geminiError('EMPTY', 'EMPTY');
+          source = 'ai';
+        } catch (err) {
+          aiFailure = err;
+          console.warn('[KN VOCAB] Sentence AI translation failed, using the free service:', err && err.code, err && err.status, err && err.detail);
+        }
+      }
+
+      // No key, or the key path failed: the free translation still answers, either way round.
+      if (!meaning) {
+        meaning = cleanText(await fetchFreeTranslation(sentence, pair));
+        words = '';
+        source = 'free';
+      }
+
+      if (!meaning) {
+        notify(aiFailure ? aiErrorMessage(aiFailure) : 'مش لاقي ترجمة للجملة دي دلوقتي. جرّب تاني بعد شوية.', 'error');
+      } else {
+        state.dictSentence = {
+          sentence: sentence,
+          meaning: meaning,
+          words: words,
+          source: source,
+          direction: direction,
+          aiFailure: aiFailure ? aiShortReason(aiFailure) : ''
+        };
+        renderDictionarySentenceResult();
+        notify(source === 'ai' ? 'جاهزة من مفتاحك. تقدر تنسخها من الزرار اللي جنبها.' : 'جاهزة بترجمة مجانية. تقدر تنسخها من الزرار اللي جنبها.', source === 'ai' ? 'success' : 'neutral');
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        btn.textContent = originalLabel || 'ترجم الجملة';
+      }
+    }
+
+    function renderDictionarySentenceResult() {
+      const box = document.getElementById('dict-sentence-result');
+      const meaningEl = document.getElementById('dict-sentence-meaning');
+      const wordsEl = document.getElementById('dict-sentence-words');
+      const sourceEl = document.getElementById('dict-sentence-source');
+      if (!box || !meaningEl || !wordsEl) return;
+      const data = state.dictSentence;
+      if (!data || !data.meaning) {
+        box.classList.add('hidden');
+        meaningEl.textContent = '';
+        wordsEl.textContent = '';
+        if (sourceEl) sourceEl.textContent = '';
+        return;
+      }
+      const toEnglish = data.direction === 'ar';
+      meaningEl.textContent = data.meaning;
+      meaningEl.className = toEnglish
+        ? 'font-en text-sm font-bold text-white leading-relaxed flex-1 text-left'
+        : 'arabic-text text-sm font-bold text-white leading-relaxed flex-1';
+      meaningEl.dir = toEnglish ? 'ltr' : 'rtl';
+
+      const wordsLabel = toEnglish ? 'ملاحظات' : 'كلمات صعبة';
+      wordsEl.textContent = data.words ? `${wordsLabel}: ${data.words}` : '';
+
+      const dirLabel = directionLabel(data.direction);
+      if (sourceEl) {
+        if (data.source === 'ai') sourceEl.textContent = `من مفتاح جوجل اللي عندك، ${dirLabel}.`;
+        else if (data.aiFailure) sourceEl.textContent = `ترجمة مجانية، لأن ${data.aiFailure}، ${dirLabel}.`;
+        else sourceEl.textContent = `ترجمة مجانية من غير مفتاح، ${dirLabel}.`;
+      }
+
+      const addBtn = document.getElementById('dict-add-word');
+      if (addBtn) addBtn.classList.toggle('hidden', !toEnglish);
+      box.classList.remove('hidden');
+      box.classList.remove('anim-pop');
+      void box.offsetWidth;
+      box.classList.add('anim-pop');
+    }
+
+    // An English answer to an Arabic word: he can carry it straight into the add-word form.
+    function addTranslatedWord() {
+      const data = state.dictSentence;
+      if (!data || data.direction !== 'ar') return;
+      const english = cleanText(data.meaning);
+      const arabic = cleanText(data.sentence);
+      if (!english || !arabic) return;
+
+      state.mode = 'words';
+      state.count = 1;
+      state.entryExtras = [];
+      renderEntryRows(1);
+      showView('entry');
+
+      const enInput = document.getElementById('en-input-0');
+      const arInput = document.getElementById('ar-input-0');
+      if (enInput) {
+        enInput.value = english;
+        enInput.classList.remove('anim-pop');
+        void enInput.offsetWidth;
+        enInput.classList.add('anim-pop');
+      }
+      if (arInput) {
+        arInput.value = arabic;
+        arInput.dir = 'rtl';
+        arInput.classList.remove('anim-pop');
+        void arInput.offsetWidth;
+        arInput.classList.add('anim-pop');
+      }
+      notify('حطيت الكلمة بالإنجليزي وترجمتها في الخانات. راجعهم واضغط حفظ.', 'success');
+      if (enInput) enInput.focus();
+    }
+
+    function clearDictionarySentence() {
+      const input = document.getElementById('dict-sentence-input');
+      if (input) input.value = '';
+      state.dictSentence = null;
+      renderDictionarySentenceResult();
+    }
+
+    async function copyPlainText(text) {
+      const value = String(text || '');
+      if (!value) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch (err) {
+        console.warn('Clipboard API refused:', err);
+      }
+      try {
+        const area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', 'readonly');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function copyDictionaryAnswer() {
+      const data = state.dictSentence;
+      if (!data || !data.meaning) return;
+      const text = data.words ? `${data.meaning}\n${data.words}` : data.meaning;
+      const ok = await copyPlainText(text);
+      notify(ok ? 'اتنسخت. الصقها في أي مكان.' : 'المتصفح مش سامح بالنسخ هنا. حدّد الكلام وانسخه بإيدك.', ok ? 'success' : 'error');
+    }
+
     // ==================== EDIT / DELETE / BACKUP ====================
     function closeRecordEditor() {
       const modal = document.getElementById('record-editor-modal');
@@ -3902,18 +5778,68 @@
       if (!rec) return;
       closeRecordEditor();
 
+      const draft = {
+        meanings: normalizeMeanings(rec.meanings),
+        sentences: normalizeSentences(rec.sentences).map(s => ({ en: s.en, ar: s.ar }))
+      };
+
       const modal = document.createElement('div');
       modal.id = 'record-editor-modal';
-      modal.className = 'fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 view-animate';
+      modal.className = 'fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 view-animate';
       modal.innerHTML = `
-        <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-purple-500/40 anim-pop">
-          <h3 class="text-lg font-bold text-white mb-1">تعديل العنصر</h3>
-          <p class="text-xs text-slate-400 mb-4">التعديل بيمشي على السجل وجدول التذكير.</p>
-          <label class="block text-xs font-semibold text-purple-300/80 mb-1.5" for="edit-en">الإنجليزي</label>
-          <input id="edit-en" type="text" dir="ltr" class="font-en w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white mb-3" />
-          <label class="block text-xs font-semibold text-purple-300/80 mb-1.5" for="edit-ar">العربي</label>
-          <input id="edit-ar" type="text" dir="rtl" class="arabic-input w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white mb-5" />
-          <div class="flex gap-2.5">
+        <div class="glass-panel rounded-2xl max-w-md w-full max-h-[92vh] flex flex-col border border-purple-500/40 anim-pop">
+          <div class="px-5 pt-5 pb-3 border-b border-purple-500/20">
+            <h3 class="text-lg font-bold text-white mb-1">تعديل العنصر</h3>
+            <p class="text-xs text-slate-400">التعديل بيمشي على السجل وجدول التذكير.</p>
+          </div>
+
+          <div class="px-5 py-4 overflow-y-auto space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-purple-300/80 mb-1.5" for="edit-en">الكلمة أو الجملة بالإنجليزي</label>
+              <input id="edit-en" type="text" dir="ltr" class="font-en w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-purple-300/80 mb-1.5" for="edit-ar">الترجمة بالعربي</label>
+              <input id="edit-ar" type="text" dir="rtl" class="arabic-input w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white" />
+              <p class="note-line mt-1.5" id="edit-ar-note"></p>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-purple-300/90 mb-1">معاني تانية للكلمة</p>
+              <p class="note-line mb-2">كل معنى في خانة لوحده، وهيظهروا على البطاقة مرقّمين.</p>
+              <div id="edit-meanings" class="space-y-1.5"></div>
+              <button type="button" id="edit-add-meaning" class="mt-1.5 w-full py-1.5 rounded-lg border border-dashed border-purple-500/35 text-[11px] font-bold text-purple-300 hover:bg-purple-950/40 transition">+ معنى تاني</button>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-purple-300/90 mb-1">جُمل أمثلة</p>
+              <p class="note-line mb-2">جملة بالإنجليزي وترجمتها. هتظهر مع الكلمة، وفي المراجعة هتترتب كلماتها.</p>
+              <div id="edit-sentences" class="space-y-2"></div>
+              <button type="button" id="edit-add-sentence" class="mt-1.5 w-full py-1.5 rounded-lg border border-dashed border-purple-500/35 text-[11px] font-bold text-purple-300 hover:bg-purple-950/40 transition">+ جملة</button>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-purple-300/90 mb-1" for="edit-hint">حيلة تفتكر بيها</label>
+              <p class="note-line mb-2">حاجة قصيرة تساعدك تفتكر المعنى، زي ربط الكلمة بحاجة إنت عارفها.</p>
+              <input id="edit-hint" type="text" dir="rtl" class="arabic-input w-full px-3.5 py-2.5 rounded-xl bg-[#131020] border border-purple-500/20 focus:border-purple-500 focus:outline-none text-sm font-semibold text-white" placeholder="مثال: فكّر إن الكلمة جوّاها «...» فمعناها ..." />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-purple-300/90 mb-1" for="edit-note">الوصف بالمصري</label>
+              <p class="note-line mb-2">شرح المعنى بالعامية المصرية، زي ما بتحكي لحد. تقدر تكتبه بإيدك أو تسيبه لـ «اعملهالي».</p>
+              <textarea id="edit-note" rows="2" dir="rtl" class="arabic-input mini-input" placeholder="مثال: حاجة بتقول إن الشخص بيكمّل حتى لو تعب."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-purple-300/90 mb-1" for="edit-example">مثال</label>
+              <p class="note-line mb-2">جملة إنجليزي واحدة فيها الكلمة، وترجمتها بالعامية تحت منها.</p>
+              <input id="edit-example" type="text" dir="ltr" class="font-en mini-input" placeholder="He kept going because of his resilience." />
+              <input id="edit-example-ar" type="text" dir="rtl" class="arabic-input mini-input mt-1.5" placeholder="ترجمة المثال بالعامية المصرية" />
+            </div>
+          </div>
+
+          <div class="px-5 py-4 border-t border-purple-500/20 flex gap-2.5">
             <button type="button" id="edit-save" class="flex-1 py-3 rounded-xl btn-purple-glow text-white font-bold text-sm">حفظ التعديل</button>
             <button type="button" id="edit-cancel" class="px-4 py-3 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 font-semibold text-sm">إلغاء</button>
           </div>
@@ -3923,20 +5849,117 @@
 
       const enField = modal.querySelector('#edit-en');
       const arField = modal.querySelector('#edit-ar');
+      const hintField = modal.querySelector('#edit-hint');
+      const noteField = modal.querySelector('#edit-note');
+      const exampleField = modal.querySelector('#edit-example');
+      const exampleArField = modal.querySelector('#edit-example-ar');
+      const meaningsBox = modal.querySelector('#edit-meanings');
+      const sentencesBox = modal.querySelector('#edit-sentences');
+
       enField.value = rec.en;
       arField.value = rec.ar || '';
+      hintField.value = itemHint(rec);
+      modal.querySelector('#edit-ar-note').textContent = TRANSLATION_NOTE;
+
+      function paintMeanings() {
+        meaningsBox.innerHTML = '';
+        draft.meanings.forEach((value, j) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1.5';
+
+          const num = document.createElement('span');
+          num.className = 'meaning-num';
+          num.textContent = String(j + 2);
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.dir = 'rtl';
+          input.className = 'mini-input arabic-input flex-1 min-w-0';
+          input.placeholder = 'معنى تاني بالعربي';
+          input.value = value;
+          input.addEventListener('input', () => { draft.meanings[j] = input.value; });
+
+          row.append(num, input, extrasRemoveButton(() => {
+            draft.meanings.splice(j, 1);
+            paintMeanings();
+          }));
+          meaningsBox.appendChild(row);
+        });
+      }
+
+      function paintSentences() {
+        sentencesBox.innerHTML = '';
+        draft.sentences.forEach((pair, j) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'rounded-xl border border-purple-500/20 bg-[#131020] p-2 space-y-1.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center gap-1.5';
+
+          const num = document.createElement('span');
+          num.className = 'font-en text-[10px] font-bold text-purple-400 w-4 shrink-0 text-center';
+          num.textContent = `#${j + 1}`;
+
+          const en = document.createElement('input');
+          en.type = 'text';
+          en.dir = 'ltr';
+          en.className = 'font-en mini-input flex-1 min-w-0';
+          en.placeholder = 'Example sentence in English';
+          en.value = pair.en || '';
+          en.addEventListener('input', () => { pair.en = en.value; });
+
+          const ar = document.createElement('input');
+          ar.type = 'text';
+          ar.dir = 'rtl';
+          ar.className = 'mini-input arabic-input';
+          ar.placeholder = 'ترجمة الجملة بالعربي';
+          ar.value = pair.ar || '';
+          ar.addEventListener('input', () => { pair.ar = ar.value; });
+
+          top.append(num, en, extrasRemoveButton(() => {
+            draft.sentences.splice(j, 1);
+            paintSentences();
+          }));
+          wrap.append(top, ar);
+          sentencesBox.appendChild(wrap);
+        });
+      }
+
+      paintMeanings();
+      paintSentences();
       enField.focus();
+
+      modal.querySelector('#edit-add-meaning').addEventListener('click', () => {
+        draft.meanings.push('');
+        paintMeanings();
+        const inputs = meaningsBox.querySelectorAll('input');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+
+      modal.querySelector('#edit-add-sentence').addEventListener('click', () => {
+        draft.sentences.push({ en: '', ar: '' });
+        paintSentences();
+        const inputs = sentencesBox.querySelectorAll('input');
+        if (inputs.length) inputs[inputs.length - 2] ? inputs[inputs.length - 2].focus() : inputs[0].focus();
+      });
 
       modal.querySelector('#edit-cancel').addEventListener('click', closeRecordEditor);
       modal.querySelector('#edit-save').addEventListener('click', () => {
-        const newEn = enField.value.trim();
-        const newAr = arField.value.trim();
+        const newEn = cleanText(enField.value);
+        const newAr = cleanText(arField.value);
         if (!newEn || !newAr) {
-          notify('اكتب الكلمة ومعناها قبل الحفظ', 'error');
+          notify('اكتب الكلمة وترجمتها قبل الحفظ.', 'error');
           return;
         }
+
         const oldId = rec.id;
         const newId = recordKey(rec.type, newEn);
+        const meanings = normalizeMeanings(draft.meanings);
+        const sentences = normalizeSentences(draft.sentences);
+        const hint = cleanText(hintField.value);
+        const noteVal = cleanText(noteField.value);
+        const exampleVal = cleanText(exampleField.value);
+        const exampleArVal = cleanText(exampleArField.value);
 
         state.records = state.records.filter(r => r.id !== oldId);
         state.records.unshift({
@@ -3944,22 +5967,43 @@
           id: newId,
           en: newEn,
           ar: newAr,
+          meanings: meanings,
+          sentences: sentences,
+          hint: hint,
+          note: noteVal,
+          example: exampleVal,
+          exampleAr: exampleArVal,
           updatedAt: Date.now()
         });
-        state.records = dedupeRecords(state.records);
+        state.records = dedupeRecords(state.records).map(normalizeRecord);
 
-        // Keep an open session in sync with the edit.
+        // Keep an open session or review in sync with the edit.
         state.sessionItems.forEach(item => {
           if (recordKey(item.type, item.en) === oldId) {
             item.en = newEn;
             item.ar = newAr;
+            item.meanings = meanings;
+            item.sentences = sentences;
+            item.hint = hint;
+            item.id = newId;
+          }
+        });
+        state.reviewItems.forEach(item => {
+          if (recordKey(item.type, item.en) === oldId) {
+            item.en = newEn;
+            item.ar = newAr;
+            item.meanings = meanings;
+            item.sentences = sentences;
+            item.hint = hint;
             item.id = newId;
           }
         });
 
+        if (state.dictionaryOpenId === oldId) state.dictionaryOpenId = newId;
+
         persistData();
         closeRecordEditor();
-        notify('تم تعديل العنصر', 'success');
+        notify('تم تعديل العنصر.', 'success');
       });
     }
 
@@ -4011,7 +6055,7 @@
     function exportBackup() {
       const payload = {
         app: 'KN VOCAB',
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         userName: state.userName,
         records: state.records,
@@ -4061,6 +6105,9 @@
             id: recordKey(r.type, r.en),
             en: String(r.en).trim(),
             ar: String(r.ar).trim(),
+            meanings: normalizeMeanings(r.meanings),
+            sentences: normalizeSentences(r.sentences),
+            hint: cleanText(r.hint),
             type: r.type === 'sentences' ? 'sentences' : 'words',
             mastered: Boolean(r.mastered),
             stage: recordStage(r),
@@ -4103,6 +6150,9 @@
         id: m.id,
         en: m.en,
         ar: m.ar,
+        meanings: normalizeMeanings(m.meanings),
+        sentences: normalizeSentences(m.sentences),
+        hint: cleanText(m.hint),
         type: m.type,
         known: null
       }));
