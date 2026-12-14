@@ -658,6 +658,33 @@
         </button>
       </div>
 
+      <!-- Review Saved Items Shortcut (مراجعة) -->
+      <button
+        type="button"
+        id="mode-review-card"
+        onclick="startReviewSession()"
+        class="hidden mt-6 w-full text-right glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-purple-400/70 transition group"
+      >
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-500/40 text-purple-300 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white">
+              مراجعة الكلمات المحفوظة
+            </p>
+            <p class="text-xs text-slate-400 mt-0.5">
+              عندك <span id="mode-review-count" class="font-en text-purple-300 font-bold">0</span> عناصر محفوظة — راجعهم بالبطاقات أو بترتيب الجمل.
+            </p>
+          </div>
+        </div>
+        <span class="w-full sm:w-auto px-5 py-2.5 rounded-xl btn-purple-glow text-white text-xs sm:text-sm font-bold text-center shrink-0">
+          مراجعة
+        </span>
+      </button>
+
       <!-- Mistakes Shortcut Banner -->
       <div id="mode-mistakes-card" class="hidden mt-6 glass-panel border-rose-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
@@ -859,24 +886,24 @@
     <!-- ==================== VIEW 5B: ACTIVE WORDS PRACTICE ==================== -->
     <section id="view-words-practice" class="hidden view-animate max-w-xl mx-auto w-full">
       <!-- Top Session Bar -->
-      <div class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center justify-between gap-2 mb-3">
         <button onclick="finishSessionEarly()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
           إنهاء الجلسة
         </button>
 
-        <!-- Mode Switcher Pill -->
-        <div class="flex items-center bg-[#131020] p-1 rounded-xl border border-purple-500/25 text-xs font-semibold">
-          <button id="btn-mode-fc" onclick="switchWordSubMode('flashcards')" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white shadow-xs transition">
-            بطاقات المراجعة
-          </button>
-          <button id="btn-mode-mcq" onclick="switchWordSubMode('mcq')" class="px-3 py-1.5 rounded-lg text-slate-400 transition">
-            اختيار من متعدد
-          </button>
-        </div>
-
         <span id="words-counter" class="font-en text-xs font-bold text-purple-300">
           1 / 5
         </span>
+      </div>
+
+      <!-- Mode Switcher Pill -->
+      <div class="flex items-center bg-[#131020] p-1 rounded-xl border border-purple-500/25 text-xs font-semibold mb-4">
+        <button id="btn-mode-fc" onclick="switchWordSubMode('flashcards')" class="flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition">
+          بطاقات المراجعة
+        </button>
+        <button id="btn-mode-mcq" onclick="switchWordSubMode('mcq')" class="flex-1 px-3 py-2 rounded-lg text-slate-400 transition">
+          اختيار من متعدد
+        </button>
       </div>
 
       <!-- Thin Glowing Progress Bar -->
@@ -958,10 +985,12 @@
         </div>
 
         <!-- Tactile Action Buttons: عرفتها / معرفتهاش -->
-        <div class="grid grid-cols-2 gap-3">
+        <div id="fc-answer-banner" class="hidden"></div>
+
+        <div id="fc-actions" class="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onclick="submitWordEvaluation(false)"
+            onclick="answerFlashcard(false)"
             class="py-3.5 px-4 rounded-xl bg-[#131020] border border-rose-500/30 hover:border-rose-500 hover:bg-rose-950/40 text-rose-400 font-bold text-base transition flex items-center justify-center gap-2"
           >
             <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -972,13 +1001,37 @@
 
           <button
             type="button"
-            onclick="submitWordEvaluation(true, event)"
+            onclick="answerFlashcard(true, event)"
             class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base transition flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
           >
             <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 6 9 17l-5-5"/>
             </svg>
             <span>عرفتها</span>
+          </button>
+        </div>
+
+        <!-- After answering: retry stays available even after a correct answer -->
+        <div id="fc-after" class="hidden grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="retryFlashcard()"
+            class="py-3.5 px-4 rounded-xl bg-[#131020] border border-purple-500/40 hover:border-purple-400 hover:bg-purple-950/50 text-purple-200 font-bold text-base transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            <span>إعادة</span>
+          </button>
+          <button
+            type="button"
+            onclick="nextFlashcard()"
+            class="py-3.5 px-4 rounded-xl btn-purple-glow text-white font-bold text-base flex items-center justify-center gap-2"
+          >
+            <span>التالي</span>
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -1015,17 +1068,19 @@
     <!-- ==================== VIEW 5C: SENTENCES WORD-ORDERING WORKOUT ==================== -->
     <section id="view-sentences-practice" class="hidden view-animate max-w-2xl mx-auto w-full">
       <!-- Top Session Bar -->
-      <div class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center justify-between gap-2 mb-3">
         <button onclick="finishSessionEarly()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
           إنهاء الجلسة
         </button>
 
-        <span id="sentence-stage-label" class="px-3 py-1 rounded-lg bg-purple-950/80 border border-purple-500/35 text-xs font-bold text-purple-300">
-          المرحلة 1: ترتيب الجملة بالإنجليزية
-        </span>
-
         <span id="sentences-counter" class="font-en text-xs font-bold text-purple-300">
           1 / 3
+        </span>
+      </div>
+
+      <div class="mb-4 text-center">
+        <span id="sentence-stage-label" class="inline-block px-3 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/35 text-xs font-bold text-purple-300">
+          المرحلة 1: ترتيب الجملة بالإنجليزية
         </span>
       </div>
 
@@ -1097,14 +1152,311 @@
             تحقق من الترتيب
           </button>
 
+          <div class="grid grid-cols-2 gap-3">
+            <!-- "إعادة": stays visible after a correct answer so he can redo the sentence -->
+            <button
+              id="btn-retry-sentence"
+              type="button"
+              onclick="retrySentenceItem()"
+              class="hidden py-3.5 px-4 rounded-xl bg-[#131020] border border-purple-500/40 hover:border-purple-400 hover:bg-purple-950/50 text-purple-200 font-bold text-base transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+              </svg>
+              <span>إعادة</span>
+            </button>
+
+            <button
+              id="btn-advance-sentence"
+              type="button"
+              onclick="advanceSentenceStage()"
+              class="hidden py-3.5 rounded-xl bg-white text-[#07060B] hover:bg-purple-100 font-bold text-base transition"
+            >
+              متابعة
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5D: REVIEW SAVED ITEMS (مراجعة) ==================== -->
+    <section id="view-review" class="hidden view-animate max-w-xl mx-auto w-full">
+      <!-- Top Session Bar -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <button onclick="finishReviewSession()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+          إنهاء المراجعة
+        </button>
+
+        <span id="review-counter" class="font-en text-xs font-bold text-purple-300">
+          1 / 1
+        </span>
+      </div>
+
+      <!-- Mode Switcher Pill: flashcards <-> sentence ordering (keeps his place) -->
+      <div class="flex items-center bg-[#131020] p-1 rounded-xl border border-purple-500/25 text-xs font-semibold mb-4">
+        <button id="btn-review-fc" onclick="switchReviewMode('flashcards')" class="flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition">
+          بطاقات
+        </button>
+        <button id="btn-review-sent" onclick="switchReviewMode('sentences')" class="flex-1 px-3 py-2 rounded-lg text-slate-400 transition">
+          ترتيب الجمل
+        </button>
+      </div>
+
+      <!-- Thin Glowing Progress Bar -->
+      <div class="w-full h-1.5 bg-[#131020] rounded-full overflow-hidden mb-4 border border-purple-500/15">
+        <div id="review-progress-fill" class="bar-animated h-full bg-gradient-to-r from-purple-600 to-fuchsia-500 shadow-[0_0_12px_#A855F7]" style="width: 0%"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span class="text-[11px] font-semibold text-purple-300/70">
+          من العناصر المحفوظة عندك
+        </span>
+        <span id="review-item-type" class="text-[11px] font-bold text-purple-300 bg-purple-950/70 border border-purple-500/25 px-2 py-0.5 rounded-md">
+          كلمة
+        </span>
+      </div>
+
+      <!-- PANEL A: FLASHCARDS -->
+      <div id="review-panel-flashcards" class="space-y-4">
+        <div class="perspective-1200 w-full h-64 sm:h-72 cursor-pointer select-none" onclick="toggleReviewFlip()">
+          <div id="review-flashcard-body" class="card-inner relative w-full h-full">
+
+            <!-- Front (English) -->
+            <div class="card-face absolute inset-0 glass-panel rounded-2xl p-5 sm:p-7 flex flex-col justify-between hover:border-purple-500/50 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-en text-[11px] font-bold uppercase tracking-wider text-purple-400">
+                  ENGLISH
+                </span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); speakReviewItem(this)"
+                  aria-label="نطق"
+                  class="w-10 h-10 rounded-xl bg-[#131020] border border-purple-500/30 hover:border-purple-400 text-purple-300 flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="text-center my-auto px-1">
+                <h3 id="review-fc-front-word" class="font-en text-2xl sm:text-3xl font-extrabold text-white tracking-tight break-words drop-shadow-[0_0_15px_rgba(168,85,247,0.25)]">
+                  Resilience
+                </h3>
+              </div>
+
+              <div class="text-center">
+                <span class="text-xs font-medium text-purple-300/60">
+                  اضغط على البطاقة لإظهار المعنى
+                </span>
+              </div>
+            </div>
+
+            <!-- Back (Arabic) -->
+            <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-[#19132E] to-[#0D0B14] border-2 border-purple-500 rounded-2xl p-5 sm:p-7 shadow-[0_0_35px_rgba(139,92,246,0.3)] flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-purple-300">
+                  المعنى بالعربي
+                </span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); speakReviewItem(this)"
+                  aria-label="إعادة النطق"
+                  class="w-10 h-10 rounded-xl bg-purple-600/25 border border-purple-400/50 text-purple-200 flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="text-center my-auto px-1">
+                <h3 id="review-fc-back-meaning" class="text-2xl sm:text-3xl font-bold text-white mb-2 break-words">
+                  المرونة والقدرة على التكيف
+                </h3>
+                <p id="review-fc-back-sub" class="font-en text-sm font-medium text-purple-300/80 break-words">
+                  Resilience
+                </p>
+              </div>
+
+              <div class="text-center">
+                <span class="text-xs font-medium text-purple-300/60">
+                  قيم حفظك من الأزرار بالأسفل
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="review-fc-banner" class="hidden"></div>
+
+        <!-- Before answering -->
+        <div id="review-fc-actions" class="grid grid-cols-2 gap-3">
           <button
-            id="btn-advance-sentence"
             type="button"
-            onclick="advanceSentenceStage()"
-            class="hidden w-full py-3.5 rounded-xl bg-white text-[#07060B] hover:bg-purple-100 font-bold text-base transition"
+            onclick="answerReviewFlashcard(false, event)"
+            class="py-3.5 px-4 rounded-xl bg-[#131020] border border-rose-500/30 hover:border-rose-500 hover:bg-rose-950/40 text-rose-400 font-bold text-base transition flex items-center justify-center gap-2"
           >
-            متابعة
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+            <span>معرفتهاش</span>
           </button>
+
+          <button
+            type="button"
+            onclick="answerReviewFlashcard(true, event)"
+            class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base transition flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+          >
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            <span>عرفتها</span>
+          </button>
+        </div>
+
+        <!-- After answering: retry stays available even after a correct answer -->
+        <div id="review-fc-after" class="hidden grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="retryReviewItem()"
+            class="py-3.5 px-4 rounded-xl bg-[#131020] border border-purple-500/40 hover:border-purple-400 hover:bg-purple-950/50 text-purple-200 font-bold text-base transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            <span>إعادة</span>
+          </button>
+          <button
+            type="button"
+            onclick="nextReviewItem()"
+            class="py-3.5 px-4 rounded-xl btn-purple-glow text-white font-bold text-base flex items-center justify-center gap-2"
+          >
+            <span>التالي</span>
+            <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL B: SENTENCE ORDERING -->
+      <div id="review-panel-sentences" class="hidden">
+        <div class="glass-panel rounded-2xl p-5 sm:p-7">
+
+          <div class="pb-4 mb-4 border-b border-purple-500/20 flex items-start justify-between gap-3">
+            <div>
+              <span id="review-sentence-instruction" class="text-xs font-semibold text-purple-300/80 block mb-1.5">
+                رتب الكلمات الإنجليزية لتكوين ترجمة الجملة التالية:
+              </span>
+              <h3 id="review-sentence-prompt" class="text-lg sm:text-xl font-bold text-white leading-snug">
+                الممارسة المستمرة تصنع الإتقان
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              onclick="speakReviewItem(this)"
+              title="استمع للجملة الإنجليزية"
+              class="w-10 h-10 rounded-xl bg-[#131020] border border-purple-500/30 hover:border-purple-400 text-purple-300 flex items-center justify-center shrink-0 transition"
+            >
+              <svg class="w-5 h-5 stroke-[1.75]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-semibold text-purple-300/80">إجابتك:</span>
+            <button type="button" onclick="clearReviewSelection()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+              مسح
+            </button>
+          </div>
+          <div
+            id="review-dropzone"
+            class="min-h-[64px] p-3 rounded-xl bg-[#07060B]/85 border border-dashed border-purple-500/35 flex flex-wrap gap-2 items-center mb-5 transition"
+          >
+            <!-- Selected Word Pills -->
+          </div>
+
+          <div class="mb-5">
+            <span class="text-xs font-semibold text-slate-400 block mb-2">
+              اضغط على الكلمات بالترتيب الصحيح:
+            </span>
+            <div id="review-wordbank" class="flex flex-wrap gap-2 min-h-[48px]">
+              <!-- Shuffled Word Pills -->
+            </div>
+          </div>
+
+          <div id="review-sentence-banner" class="hidden"></div>
+
+          <div class="space-y-3">
+            <button
+              id="btn-review-verify"
+              type="button"
+              onclick="verifyReviewSentence(event)"
+              class="w-full py-3.5 rounded-xl btn-purple-glow text-white font-bold text-base"
+            >
+              تحقق من الترتيب
+            </button>
+
+            <div id="review-sentence-after" class="hidden grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onclick="retryReviewItem()"
+                class="py-3.5 px-4 rounded-xl bg-[#131020] border border-purple-500/40 hover:border-purple-400 hover:bg-purple-950/50 text-purple-200 font-bold text-base transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+                <span>إعادة</span>
+              </button>
+              <button
+                id="btn-review-advance"
+                type="button"
+                onclick="advanceReviewSentence()"
+                class="py-3.5 px-4 rounded-xl bg-white text-[#07060B] hover:bg-purple-100 font-bold text-base transition"
+              >
+                متابعة
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL C: REVIEW COMPLETE -->
+      <div id="review-panel-done" class="hidden">
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center mb-5">
+            <svg class="w-7 h-7 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-white mb-1">خلصت المراجعة</h2>
+          <p class="text-sm text-slate-400 mb-6">
+            راجعت <span id="review-done-total" class="font-en font-bold text-purple-300">0</span> عناصر من اللي حفظته.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="p-3.5 rounded-xl bg-[#07060B]/80 border border-purple-500/20">
+              <span id="review-done-known" class="font-en text-2xl font-extrabold text-emerald-400 block">0</span>
+              <span class="text-xs font-semibold text-slate-400">عرفتها</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#07060B]/80 border border-purple-500/20">
+              <span id="review-done-unknown" class="font-en text-2xl font-extrabold text-rose-400 block">0</span>
+              <span class="text-xs font-semibold text-slate-400">معرفتهاش</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="startReviewSession()" class="flex-1 py-3.5 rounded-xl bg-[#131020] border border-purple-500/35 hover:border-purple-400 text-purple-200 font-bold text-sm transition">
+              مراجعة تانية
+            </button>
+            <button onclick="goHome()" class="flex-1 py-3.5 rounded-xl btn-purple-glow text-white font-bold text-sm">
+              الرئيسية
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1406,6 +1758,7 @@
       wordIdx: 0,
       cardFlipped: false,
       mcqAnswered: false,
+      fcAnswered: false,
 
       // Sentences Practice
       sentenceIdx: 0,
@@ -1413,6 +1766,20 @@
       selectedPills: [],
       bankPills: [],
       sentenceRoundPassed: true,
+
+      // Review session (built only from his own saved items)
+      reviewItems: [],
+      reviewIdx: 0,
+      reviewSessionId: null,
+      reviewFinalized: false,
+      reviewMode: 'flashcards',
+      reviewFlipped: false,
+      reviewAnswered: false,
+      reviewKnown: null,
+      reviewStage: 'en',
+      reviewSelected: [],
+      reviewBank: [],
+      reviewPassed: true,
 
       // Session bookkeeping (so one session is counted once)
       sessionId: null,
@@ -1759,25 +2126,68 @@
       }
     }
 
-    function scheduleSpacedRemindersForItems(items, sessionId) {
-      if (!Array.isArray(items) || items.length === 0) return;
+    // Every session (normal or review) moves each of its items one step along the
+    // 1 day -> 3 days -> 1 week ladder. A wrong answer follows the page's rule for a
+    // mistake: that item starts the ladder again from day 1.
+    // Returns the first milestone this session still needs (4 = ladder finished).
+    const sessionStagePlan = new Map();
+
+    function planSessionStages(items, sessionId) {
+      const sid = sessionId || `s_${Date.now()}`;
+      if (sessionStagePlan.has(sid)) return sessionStagePlan.get(sid);
+
+      let nextMilestone = 4;
+      const now = Date.now();
+
+      (Array.isArray(items) ? items : []).forEach(item => {
+        if (!item || !item.en) return;
+        const key = recordKey(item.type || 'words', item.en);
+        const rec = state.records.find(r => r.id === key);
+        if (!rec) return;
+
+        const previous = recordStage(rec);
+        const advanced = item.known === true ? Math.min(3, previous + 1) : 0;
+        rec.stage = advanced;
+        rec.reviewedAt = now;
+
+        // The milestone this item is reminded at next: its new step, or nothing left at 3.
+        const nextForItem = advanced >= 3 ? 4 : Math.max(1, advanced);
+        if (nextForItem < nextMilestone) nextMilestone = nextForItem;
+      });
+
+      persistData();
+      sessionStagePlan.set(sid, nextMilestone);
+      return nextMilestone;
+    }
+
+    function scheduleSpacedRemindersForItems(items, sessionId, startStage = 1, kind = 'session') {
+      if (!Array.isArray(items) || items.length === 0) return false;
 
       const sid = sessionId || `s_${Date.now()}`;
       // One batch per session: the same session never schedules its reminders twice.
-      if (state.reminders.some(r => r.sessionId === sid)) return;
+      if (state.reminders.some(r => r.sessionId === sid)) return false;
+
+      // Only the milestones this session still needs, so a reviewed item continues the
+      // ladder at its next step instead of starting again at day 1.
+      const ladder = REMINDER_MILESTONES.filter(m => m.stage >= startStage);
+      if (ladder.length === 0) {
+        notify('العناصر دي خلصت جدول المراجعة كله (يوم، 3 أيام، أسبوع).', 'success');
+        return false;
+      }
 
       const now = Date.now();
       const summaryLabel = items.length === 1
         ? items[0].en
         : `${items.length} عناصر (${items.slice(0, 2).map(i => i.en).join('، ')}${items.length > 2 ? '...' : ''})`;
 
-      REMINDER_MILESTONES.forEach(milestone => {
+      ladder.forEach(milestone => {
         state.reminders.unshift({
           id: `${sid}_${milestone.stage}`,
           sessionId: sid,
           stage: milestone.stage,
           label: milestone.label,
           summary: summaryLabel,
+          kind,
           scheduledAt: now,
           dueAt: now + milestone.delayMs,
           notified: false
@@ -1790,7 +2200,11 @@
       }
 
       persistData();
-      notify('تم جدولة تذكير المراجعة: بعد يوم، بعد 3 أيام، وبعد أسبوع.', 'success');
+      const ladderLabel = ladder.length === REMINDER_MILESTONES.length
+        ? 'بعد يوم، بعد 3 أيام، وبعد أسبوع'
+        : ladder.map(m => m.label).join('، ');
+      notify(`تم جدولة تذكير المراجعة: ${ladderLabel}.`, 'success');
+      return true;
     }
 
     function dispatchReminderAlert(title, body) {
@@ -1878,7 +2292,7 @@
         const key = rem.sessionId || `${rem.summary}|${Math.round((rem.scheduledAt || 0) / 60000)}`;
         let group = groups.find(g => g.key === key);
         if (!group) {
-          group = { key, summary: rem.summary, scheduledAt: rem.scheduledAt || 0, stages: [] };
+          group = { key, summary: rem.summary, scheduledAt: rem.scheduledAt || 0, kind: rem.kind || 'session', stages: [] };
           groups.push(group);
         }
         group.stages.push(rem);
@@ -1897,13 +2311,18 @@
         row.innerHTML = `
           <div class="flex items-center justify-between gap-3 mb-2">
             <span class="font-en text-xs font-bold text-white truncate">${escapeHtml(group.summary)}</span>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 border ${
-              allDone
-                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/35'
-                : 'bg-purple-950/50 text-purple-300 border-purple-500/25'
-            }">
-              ${doneCount} / ${group.stages.length} مراجعات
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${group.kind === 'review'
+                ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-purple-950/60 text-purple-300 border-purple-500/30">مراجعة</span>'
+                : ''}
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 border ${
+                allDone
+                  ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/35'
+                  : 'bg-purple-950/50 text-purple-300 border-purple-500/25'
+              }">
+                ${doneCount} / ${group.stages.length} مراجعات
+              </span>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             ${group.stages.map(st => {
@@ -1932,6 +2351,7 @@
         'words-selector',
         'words-practice',
         'sentences-practice',
+        'review',
         'summary',
         'progress',
         'about'
@@ -2049,6 +2469,23 @@
       if (mistakes.length > 0) {
         card.classList.remove('hidden');
         countEl.textContent = mistakes.length;
+      } else {
+        card.classList.add('hidden');
+      }
+
+      updateModeReviewCard();
+    }
+
+    // The review shortcut only makes sense once something is saved.
+    function updateModeReviewCard() {
+      const card = document.getElementById('mode-review-card');
+      const countEl = document.getElementById('mode-review-count');
+      if (!card || !countEl) return;
+
+      const saved = state.records.filter(r => r && r.en && r.ar).length;
+      if (saved > 0) {
+        card.classList.remove('hidden');
+        countEl.textContent = saved;
       } else {
         card.classList.add('hidden');
       }
@@ -2371,6 +2808,7 @@
       state.wordIdx = 0;
       state.cardFlipped = false;
       state.mcqAnswered = false;
+      state.fcAnswered = false;
 
       showView('words-practice');
       syncWordSubModeUI();
@@ -2381,6 +2819,7 @@
       state.wordSubMode = subMode;
       state.cardFlipped = false;
       state.mcqAnswered = false;
+      state.fcAnswered = false;
       syncWordSubModeUI();
       renderCurrentWordCard();
     }
@@ -2392,13 +2831,13 @@
       const panelMcq = document.getElementById('panel-mcq');
 
       if (state.wordSubMode === 'flashcards') {
-        btnFc.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white shadow-xs transition';
-        btnMcq.className = 'px-3 py-1.5 rounded-lg text-slate-400 transition';
+        btnFc.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
+        btnMcq.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
         panelFc.classList.remove('hidden');
         panelMcq.classList.add('hidden');
       } else {
-        btnMcq.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white shadow-xs transition';
-        btnFc.className = 'px-3 py-1.5 rounded-lg text-slate-400 transition';
+        btnMcq.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
+        btnFc.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
         panelMcq.classList.remove('hidden');
         panelFc.classList.add('hidden');
       }
@@ -2425,8 +2864,14 @@
 
       if (state.wordSubMode === 'flashcards') {
         state.cardFlipped = false;
+        state.fcAnswered = false;
         const body = document.getElementById('flashcard-body');
         body.classList.remove('is-flipped');
+
+        const fcBanner = document.getElementById('fc-answer-banner');
+        if (fcBanner) fcBanner.classList.add('hidden');
+        document.getElementById('fc-actions')?.classList.remove('hidden');
+        document.getElementById('fc-after')?.classList.add('hidden');
 
         document.getElementById('fc-front-word').textContent = item.en;
         document.getElementById('fc-back-meaning').textContent = item.ar;
@@ -2525,6 +2970,58 @@
       renderCurrentWordCard();
     }
 
+    // Flashcard answering keeps the card on screen so "إعادة" stays available,
+    // even when the answer was correct.
+    function answerFlashcard(isKnown, event = null) {
+      const item = state.sessionItems[state.wordIdx];
+      if (!item || state.fcAnswered) return;
+
+      state.fcAnswered = true;
+      item.known = isKnown;
+      saveRecord(item, isKnown);
+
+      // Show the meaning straight away so he can check himself.
+      state.cardFlipped = true;
+      document.getElementById('flashcard-body')?.classList.add('is-flipped');
+
+      const banner = document.getElementById('fc-answer-banner');
+      if (banner) {
+        if (isKnown) {
+          banner.className = 'rounded-xl p-3 text-center text-sm font-bold border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 anim-pop';
+          banner.textContent = 'عرفتها — تمام! تقدر تعيدها أو تكمل.';
+          playCorrectSound();
+          if (event) spawnPurpleConfetti(event.clientX, event.clientY);
+        } else {
+          banner.className = 'rounded-xl p-3 text-center text-sm font-bold border border-rose-500/40 bg-rose-950/50 text-rose-200 anim-shake';
+          banner.textContent = 'معرفتهاش — هترجع في المراجعة.';
+          playWrongSound();
+        }
+      }
+
+      document.getElementById('fc-actions')?.classList.add('hidden');
+      document.getElementById('fc-after')?.classList.remove('hidden');
+    }
+
+    function retryFlashcard() {
+      const item = state.sessionItems[state.wordIdx];
+      if (!item) return;
+
+      state.fcAnswered = false;
+      state.cardFlipped = false;
+      item.known = null;
+      document.getElementById('flashcard-body')?.classList.remove('is-flipped');
+      document.getElementById('fc-answer-banner')?.classList.add('hidden');
+      document.getElementById('fc-actions')?.classList.remove('hidden');
+      document.getElementById('fc-after')?.classList.add('hidden');
+      playTapSound();
+    }
+
+    function nextFlashcard() {
+      state.fcAnswered = false;
+      state.wordIdx++;
+      renderCurrentWordCard();
+    }
+
     // ==================== STEP 5C: SENTENCES WORD-ORDERING PRACTICE ====================
     function beginSentencesWorkout() {
       state.sentenceIdx = 0;
@@ -2577,6 +3074,7 @@
       document.getElementById('sentence-result-banner').classList.add('hidden');
       document.getElementById('btn-verify-sentence').classList.remove('hidden');
       document.getElementById('btn-advance-sentence').classList.add('hidden');
+      document.getElementById('btn-retry-sentence')?.classList.add('hidden');
 
       renderSentenceTokenAreas();
     }
@@ -2673,6 +3171,14 @@
 
       document.getElementById('btn-verify-sentence').classList.add('hidden');
       document.getElementById('btn-advance-sentence').classList.remove('hidden');
+      document.getElementById('btn-retry-sentence')?.classList.remove('hidden');
+    }
+
+    // Redo the same sentence from a clean board, keeping his place in the session.
+    function retrySentenceItem() {
+      if (state.sentenceIdx >= state.sessionItems.length) return;
+      playTapSound();
+      renderSentenceExercise();
     }
 
     function advanceSentenceStage() {
@@ -2688,6 +3194,443 @@
         state.sentenceRoundPassed = true;
         renderSentenceExercise();
       }
+    }
+
+    // ==================== STEP 5D: REVIEW SAVED ITEMS (مراجعة) ====================
+    // The review session is built only from what he already saved in localStorage.
+    function savedReviewItems() {
+      const saved = state.records.filter(r => r && r.en && r.ar);
+      const byOldest = (a, b) => (a.updatedAt || 0) - (b.updatedAt || 0);
+      const needsReview = saved.filter(r => !r.mastered).sort(byOldest);
+      const mastered = saved.filter(r => r.mastered).sort(byOldest);
+
+      return [...needsReview, ...mastered].map(r => ({
+        id: r.id,
+        en: r.en,
+        ar: r.ar,
+        type: r.type || 'words',
+        known: null
+      }));
+    }
+
+    function startReviewSession() {
+      const items = savedReviewItems();
+      if (items.length === 0) {
+        notify('لسه مفيش عناصر محفوظة. ابدأ جلسة حفظ الأول وبعدين ارجع راجعهم.', 'error');
+        return;
+      }
+
+      state.reviewItems = items;
+      state.reviewIdx = 0;
+      state.reviewSessionId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      state.reviewFinalized = false;
+      state.reviewMode = 'flashcards';
+      state.reviewStage = 'en';
+      state.reviewFlipped = false;
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      state.reviewPassed = true;
+      state.reviewSelected = [];
+      state.reviewBank = [];
+
+      showView('review');
+      syncReviewModeUI();
+      renderReviewItem();
+    }
+
+    function finishReviewSession() {
+      finalizeReviewSession();
+      if (state.reviewItems.some(i => i.known !== null)) {
+        playFinishSound();
+      }
+      goHome();
+    }
+
+    // A finished review counts exactly like a finished normal session: the reviewed
+    // items move one step along the ladder and the session gets one reminder batch.
+    function finalizeReviewSession() {
+      if (state.reviewFinalized) return;
+      state.reviewFinalized = true;
+
+      const answered = state.reviewItems.filter(i => i && i.known !== null);
+      if (answered.length === 0) return;
+
+      if (!state.reviewSessionId) {
+        state.reviewSessionId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      const nextMilestone = planSessionStages(answered, state.reviewSessionId);
+      scheduleSpacedRemindersForItems(answered, state.reviewSessionId, nextMilestone, 'review');
+
+      refreshProgressMetrics();
+      renderRemindersSchedule();
+    }
+
+    function syncReviewModeUI() {
+      const btnFc = document.getElementById('btn-review-fc');
+      const btnSent = document.getElementById('btn-review-sent');
+      const panelFc = document.getElementById('review-panel-flashcards');
+      const panelSent = document.getElementById('review-panel-sentences');
+      if (!btnFc || !btnSent || !panelFc || !panelSent) return;
+
+      if (state.reviewMode === 'flashcards') {
+        btnFc.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
+        btnSent.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
+        panelFc.classList.remove('hidden');
+        panelSent.classList.add('hidden');
+      } else {
+        btnSent.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
+        btnFc.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
+        panelSent.classList.remove('hidden');
+        panelFc.classList.add('hidden');
+      }
+    }
+
+    // Switching the exercise keeps the same item, so his place is never lost.
+    function switchReviewMode(mode) {
+      if (state.reviewMode === mode) return;
+
+      state.reviewMode = mode;
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      state.reviewFlipped = false;
+      state.reviewStage = 'en';
+      state.reviewPassed = true;
+      state.reviewSelected = [];
+      state.reviewBank = [];
+
+      playTapSound();
+      syncReviewModeUI();
+      renderReviewItem();
+    }
+
+    function reviewProgressWidth() {
+      const total = state.reviewItems.length || 1;
+      const withinItem = state.reviewAnswered
+        ? (state.reviewMode === 'sentences' && state.reviewStage === 'ar' ? 0.8 : 0.5)
+        : 0;
+      return Math.min(100, ((state.reviewIdx + withinItem) / total) * 100);
+    }
+
+    function renderReviewItem() {
+      const total = state.reviewItems.length;
+      const counter = document.getElementById('review-counter');
+      const fill = document.getElementById('review-progress-fill');
+      const fcPanel = document.getElementById('review-panel-flashcards');
+      const sentPanel = document.getElementById('review-panel-sentences');
+      const donePanel = document.getElementById('review-panel-done');
+      const typeBadge = document.getElementById('review-item-type');
+
+      if (state.reviewIdx >= total) {
+        if (counter) counter.textContent = `${total} / ${total}`;
+        if (fill) fill.style.width = '100%';
+        if (fcPanel) fcPanel.classList.add('hidden');
+        if (sentPanel) sentPanel.classList.add('hidden');
+        if (donePanel) donePanel.classList.remove('hidden');
+        if (typeBadge) typeBadge.classList.add('hidden');
+        finalizeReviewSession();
+        renderReviewDone();
+        return;
+      }
+
+      const item = state.reviewItems[state.reviewIdx];
+      if (donePanel) donePanel.classList.add('hidden');
+      if (typeBadge) {
+        typeBadge.classList.remove('hidden');
+        typeBadge.textContent = item.type === 'sentences' ? 'جملة' : 'كلمة';
+      }
+      if (counter) counter.textContent = `${state.reviewIdx + 1} / ${total}`;
+      if (fill) fill.style.width = `${reviewProgressWidth()}%`;
+
+      if (state.reviewMode === 'flashcards') {
+        renderReviewFlashcard(item);
+      } else {
+        renderReviewSentence(item);
+      }
+    }
+
+    function renderReviewFlashcard(item) {
+      state.reviewFlipped = false;
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+
+      document.getElementById('review-flashcard-body')?.classList.remove('is-flipped');
+
+      const front = document.getElementById('review-fc-front-word');
+      if (front) {
+        front.textContent = item.en;
+        front.className = item.en.length > 30
+          ? 'font-en text-lg sm:text-2xl font-extrabold text-white tracking-tight break-words drop-shadow-[0_0_15px_rgba(168,85,247,0.25)]'
+          : 'font-en text-2xl sm:text-3xl font-extrabold text-white tracking-tight break-words drop-shadow-[0_0_15px_rgba(168,85,247,0.25)]';
+      }
+
+      const back = document.getElementById('review-fc-back-meaning');
+      if (back) {
+        back.textContent = item.ar;
+        back.className = item.ar.length > 30
+          ? 'text-lg sm:text-2xl font-bold text-white mb-2 break-words'
+          : 'text-2xl sm:text-3xl font-bold text-white mb-2 break-words';
+      }
+
+      const backSub = document.getElementById('review-fc-back-sub');
+      if (backSub) backSub.textContent = item.en;
+
+      document.getElementById('review-fc-banner')?.classList.add('hidden');
+      document.getElementById('review-fc-actions')?.classList.remove('hidden');
+      document.getElementById('review-fc-after')?.classList.add('hidden');
+
+      const wrap = document.querySelector('#review-panel-flashcards .perspective-1200');
+      if (wrap) {
+        wrap.classList.remove('anim-pop');
+        void wrap.offsetWidth;
+        wrap.classList.add('anim-pop');
+      }
+
+      speakText(item.en);
+    }
+
+    function toggleReviewFlip() {
+      state.reviewFlipped = !state.reviewFlipped;
+      const body = document.getElementById('review-flashcard-body');
+      if (!body) return;
+      body.classList.toggle('is-flipped', state.reviewFlipped);
+      if (state.reviewFlipped) playTapSound();
+    }
+
+    function speakReviewItem(btnEl) {
+      const item = state.reviewItems[state.reviewIdx];
+      if (item) speakText(item.en, btnEl);
+    }
+
+    function answerReviewFlashcard(isKnown, event = null) {
+      const item = state.reviewItems[state.reviewIdx];
+      if (!item || state.reviewAnswered) return;
+
+      state.reviewAnswered = true;
+      state.reviewKnown = isKnown;
+      item.known = isKnown;
+      saveRecord(item, isKnown);
+
+      // Flip to the meaning so he sees the answer.
+      state.reviewFlipped = true;
+      document.getElementById('review-flashcard-body')?.classList.add('is-flipped');
+
+      const banner = document.getElementById('review-fc-banner');
+      if (banner) {
+        if (isKnown) {
+          banner.className = 'rounded-xl p-3 text-center text-sm font-bold border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 anim-pop';
+          banner.textContent = 'عرفتها — تمام! تقدر تعيدها أو تكمل.';
+          playCorrectSound();
+          if (event) spawnPurpleConfetti(event.clientX, event.clientY);
+        } else {
+          banner.className = 'rounded-xl p-3 text-center text-sm font-bold border border-rose-500/40 bg-rose-950/50 text-rose-200 anim-shake';
+          banner.textContent = 'معرفتهاش — هتفضل في قائمة المراجعة.';
+          playWrongSound();
+        }
+      }
+
+      document.getElementById('review-fc-actions')?.classList.add('hidden');
+      document.getElementById('review-fc-after')?.classList.remove('hidden');
+
+      const fill = document.getElementById('review-progress-fill');
+      if (fill) fill.style.width = `${reviewProgressWidth()}%`;
+    }
+
+    function renderReviewSentence(item) {
+      const isEnglishStage = state.reviewStage === 'en';
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      state.reviewPassed = true;
+
+      const instruction = document.getElementById('review-sentence-instruction');
+      if (instruction) {
+        instruction.textContent = isEnglishStage
+          ? 'رتب الكلمات الإنجليزية لتكوين ترجمة الجملة التالية:'
+          : 'رتب الكلمات العربية لتكوين معنى الجملة الإنجليزية التالية:';
+      }
+
+      const prompt = document.getElementById('review-sentence-prompt');
+      if (prompt) {
+        prompt.textContent = isEnglishStage ? item.ar : item.en;
+        prompt.className = isEnglishStage
+          ? 'text-lg sm:text-xl font-bold text-white leading-snug'
+          : 'font-en text-lg sm:text-xl font-bold text-purple-200 leading-snug';
+      }
+
+      const target = isEnglishStage ? item.en : item.ar;
+      const tokens = target.split(/\s+/).filter(Boolean);
+      state.reviewSelected = [];
+      state.reviewBank = shuffle(tokens.map((word, idx) => ({ uid: `${idx}_${word}`, word })));
+
+      document.getElementById('review-sentence-banner')?.classList.add('hidden');
+      document.getElementById('btn-review-verify')?.classList.remove('hidden');
+      document.getElementById('review-sentence-after')?.classList.add('hidden');
+
+      const advanceBtn = document.getElementById('btn-review-advance');
+      if (advanceBtn) advanceBtn.textContent = isEnglishStage ? 'المرحلة التالية' : 'التالي';
+
+      renderReviewTokenAreas();
+
+      const fill = document.getElementById('review-progress-fill');
+      if (fill) fill.style.width = `${reviewProgressWidth()}%`;
+    }
+
+    function renderReviewTokenAreas() {
+      const dropzone = document.getElementById('review-dropzone');
+      const bank = document.getElementById('review-wordbank');
+      if (!dropzone || !bank) return;
+
+      const isEnglishStage = state.reviewStage === 'en';
+      dropzone.dir = isEnglishStage ? 'ltr' : 'rtl';
+      bank.dir = isEnglishStage ? 'ltr' : 'rtl';
+
+      dropzone.innerHTML = '';
+      if (state.reviewSelected.length === 0) {
+        dropzone.innerHTML = '<span class="text-xs text-slate-500">اضغط على الكلمات بالأسفل لترتيبها هنا...</span>';
+      } else {
+        state.reviewSelected.forEach((pill, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `${isEnglishStage ? 'font-en' : ''} px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold shadow-xs transition`;
+          btn.textContent = pill.word;
+          btn.onclick = () => {
+            if (state.reviewAnswered) return;
+            state.reviewSelected.splice(index, 1);
+            state.reviewBank.push(pill);
+            renderReviewTokenAreas();
+          };
+          dropzone.appendChild(btn);
+        });
+      }
+
+      bank.innerHTML = '';
+      state.reviewBank.forEach((pill, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `${isEnglishStage ? 'font-en' : ''} px-3 py-1.5 rounded-xl bg-[#131020] hover:bg-purple-950/70 border border-purple-500/30 hover:border-purple-400 text-slate-100 text-sm font-bold transition`;
+        btn.textContent = pill.word;
+        btn.onclick = () => {
+          if (state.reviewAnswered) return;
+          if (isEnglishStage) speakText(pill.word.replace(/[.,!?]/g, ''));
+          state.reviewBank.splice(index, 1);
+          state.reviewSelected.push(pill);
+          renderReviewTokenAreas();
+        };
+        bank.appendChild(btn);
+      });
+    }
+
+    function clearReviewSelection() {
+      if (state.reviewAnswered) return;
+      state.reviewBank.push(...state.reviewSelected);
+      state.reviewSelected = [];
+      renderReviewTokenAreas();
+    }
+
+    function verifyReviewSentence(event) {
+      if (state.reviewSelected.length === 0) {
+        notify('رتب الكلمات الأول قبل التحقق', 'error');
+        return;
+      }
+
+      const item = state.reviewItems[state.reviewIdx];
+      if (!item) return;
+
+      const isEnglishStage = state.reviewStage === 'en';
+      const expected = isEnglishStage ? item.en : item.ar;
+      const userAnswer = state.reviewSelected.map(p => p.word).join(' ');
+      const isCorrect = normalizeSentence(userAnswer) === normalizeSentence(expected);
+
+      const banner = document.getElementById('review-sentence-banner');
+      if (banner) {
+        if (isCorrect) {
+          banner.className = 'rounded-xl p-3.5 mb-4 border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 text-sm font-bold anim-pop';
+          banner.textContent = 'إجابة صحيحة! أحسنت الترتيب. تقدر تعيدها أو تكمل.';
+          playCorrectSound();
+          if (event) spawnPurpleConfetti(event.clientX, event.clientY);
+          if (isEnglishStage) speakText(item.en);
+        } else {
+          state.reviewPassed = false;
+          banner.className = 'rounded-xl p-3.5 mb-4 border border-rose-500/40 bg-rose-950/50 text-rose-200 text-sm anim-shake';
+          banner.innerHTML = `
+            <span class="font-bold block mb-1">الترتيب الصحيح هو:</span>
+            <span class="${isEnglishStage ? 'font-en text-left' : 'arabic-text'} font-bold text-white block">${escapeHtml(expected)}</span>
+          `;
+          playWrongSound();
+        }
+      }
+
+      state.reviewAnswered = true;
+      state.reviewKnown = isCorrect;
+
+      document.getElementById('btn-review-verify')?.classList.add('hidden');
+      document.getElementById('review-sentence-after')?.classList.remove('hidden');
+
+      const fill = document.getElementById('review-progress-fill');
+      if (fill) fill.style.width = `${reviewProgressWidth()}%`;
+    }
+
+    function advanceReviewSentence() {
+      const item = state.reviewItems[state.reviewIdx];
+      if (!item) return;
+
+      if (state.reviewStage === 'en') {
+        state.reviewStage = 'ar';
+        renderReviewItem();
+        return;
+      }
+
+      item.known = state.reviewPassed;
+      saveRecord(item, state.reviewPassed);
+      state.reviewIdx++;
+      state.reviewStage = 'en';
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      renderReviewItem();
+    }
+
+    // "إعادة": redo the item he just answered, in either exercise.
+    function retryReviewItem() {
+      const item = state.reviewItems[state.reviewIdx];
+      if (!item) return;
+
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      item.known = null;
+      playTapSound();
+
+      if (state.reviewMode === 'flashcards') {
+        renderReviewFlashcard(item);
+      } else {
+        renderReviewSentence(item);
+      }
+    }
+
+    function nextReviewItem() {
+      state.reviewIdx++;
+      state.reviewStage = 'en';
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      state.reviewPassed = true;
+      state.reviewSelected = [];
+      state.reviewBank = [];
+      renderReviewItem();
+    }
+
+    function renderReviewDone() {
+      const total = state.reviewItems.length;
+      const known = state.reviewItems.filter(i => i.known === true).length;
+      const unknown = state.reviewItems.filter(i => i.known === false).length;
+
+      const totalEl = document.getElementById('review-done-total');
+      const knownEl = document.getElementById('review-done-known');
+      const unknownEl = document.getElementById('review-done-unknown');
+      if (totalEl) totalEl.textContent = total;
+      if (knownEl) knownEl.textContent = known;
+      if (unknownEl) unknownEl.textContent = unknown;
+
+      playFinishSound();
+      spawnPurpleConfetti(window.innerWidth / 2, window.innerHeight * 0.35);
     }
 
     // ==================== STEP 6: SESSION SUMMARY ====================
@@ -2710,8 +3653,11 @@
         }
       });
 
+      // Each session moves its items one step along the 1 day -> 3 days -> 1 week ladder.
+      const nextMilestone = planSessionStages(state.sessionItems, state.sessionId);
+
       // One reminder batch per session, not one per summary render.
-      scheduleSpacedRemindersForItems(state.sessionItems, state.sessionId);
+      scheduleSpacedRemindersForItems(state.sessionItems, state.sessionId, nextMilestone);
       playFinishSound();
       spawnPurpleConfetti(window.innerWidth / 2, window.innerHeight * 0.35);
       renderSummaryView();
@@ -2806,15 +3752,27 @@
     }
 
     // ==================== PERSISTENT PROGRESS & MISTAKES ====================
+    // How far an item already got along the 1 day / 3 days / 1 week ladder (0 = not yet).
+    function recordStage(rec) {
+      const stage = Number(rec && rec.stage);
+      if (!Number.isFinite(stage)) return 0;
+      return Math.min(3, Math.max(0, Math.floor(stage)));
+    }
+
     function saveRecord(item, mastered) {
       const key = recordKey(item.type, item.en);
       const existingIdx = state.records.findIndex(r => r.id === key);
+      const existing = existingIdx >= 0 ? state.records[existingIdx] : null;
       const recordObj = {
         id: key,
         en: item.en,
         ar: item.ar,
         type: item.type,
         mastered: Boolean(mastered),
+        // The ladder step belongs to the session (planSessionStages), not to a single
+        // answer, so retrying an item inside the same session cannot advance it twice.
+        stage: existing ? recordStage(existing) : 0,
+        reviewedAt: existing ? (existing.reviewedAt || null) : null,
         updatedAt: Date.now()
       };
 
@@ -3105,6 +4063,7 @@
             ar: String(r.ar).trim(),
             type: r.type === 'sentences' ? 'sentences' : 'words',
             mastered: Boolean(r.mastered),
+            stage: recordStage(r),
             updatedAt: Number(r.updatedAt) || Date.now()
           }));
 
