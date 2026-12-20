@@ -1,0 +1,18 @@
+{
+  "name": "KN VOCAB — أداة للحفظ",
+  "short_name": "KN VOCAB",
+  "description": "أداة لحفظ الكلمات والجُمل الإنجليزية مع مراجعة ذكية بعد يوم، 3 أيام، وأسبوع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07060B",
+  "theme_color": "#07060B",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "kn-vocab-due-check": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/send-due",
+      "requestMethod": "GET"
+    }
+  },
+  "functions": {
+    "api/send-due.js": {
+      "maxDuration": 60
+    }
+  }
+}

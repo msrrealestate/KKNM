@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KN VOCAB — أداة للحفظ</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#07060B" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KN VOCAB" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
   <script>
     // Early stub: the logo <img> can fail before the main script is parsed.
@@ -426,6 +433,9 @@
 
   <!-- Toast Notification Bar -->
   <div id="toast-root" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <!-- ==================== ANNOUNCEMENT BAR (التنويه) — empty unless ANNOUNCEMENT_TEXT has text ==================== -->
+  <div id="announcement-root" class="relative z-30 hidden"></div>
 
   <!-- ==================== TOP NAVIGATION BAR ==================== -->
   <header class="sticky top-0 z-40 bg-[#07060B]/80 backdrop-blur-xl border-b border-purple-500/20">
@@ -1711,6 +1721,7 @@
               <p id="notif-permission-hint" class="text-[11px] leading-relaxed mt-1 text-purple-300/80">
                 جاري فحص حالة الإشعارات...
               </p>
+              <p id="push-status-line" class="text-[11px] leading-relaxed mt-1 text-purple-300/80"></p>
             </div>
             <div class="flex items-center gap-2 self-start sm:self-center">
               <button
@@ -1980,6 +1991,11 @@
     const STORAGE_KEY = 'kn_vocab_pro_v2';
     const SOUND_KEY = 'kn_vocab_sound_muted';
     const PROMPT_KEY = 'kn_vocab_notif_prompt_dismissed';
+
+    // ==================== التنويه ====================
+    // اكتب التنويه بين العلامتين " " وخلاص، مثال:  const ANNOUNCEMENT_TEXT = "متراكمش الكلمات يا علق";
+    // ولو مش عايز تنويه يظهر خالص، سيبها فاضية كده:  const ANNOUNCEMENT_TEXT = "";
+    const ANNOUNCEMENT_TEXT = "متراكمش حاجه يا علق";
 
     // Logo: put logo.png next to this file. If it is missing, the embedded copy below is used.
     const BRAND_LOGO_SRC = 'logo.png';
@@ -2257,6 +2273,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadPersistedData();
       syncUserUI();
+      renderAnnouncement();
       refreshProgressMetrics();
       renderRemindersSchedule();
       updateNotificationPermissionUI();
@@ -2276,6 +2293,7 @@
       // Ask once about reminder notifications (1 day / 3 days / 1 week). "لاحقاً" is remembered.
       promptNotificationPermissionOnEntry();
       checkDueReminders();
+      initWebPush();
       setInterval(checkDueReminders, 60 * 1000);
 
       // Permission can be changed outside the page (browser settings), so re-read it.
@@ -2324,6 +2342,7 @@
       refreshProgressMetrics();
       renderRemindersSchedule();
       refreshDictionaryIfVisible();
+      schedulePushSync();
     }
 
     // One entry per word/sentence: the same item practiced again updates its record instead of adding a new one.
@@ -2353,6 +2372,80 @@
         out.push({ ...rem, sessionId: batchKey });
       });
       return out.sort((a, b) => (b.scheduledAt || 0) - (a.scheduledAt || 0));
+    }
+
+    // ==================== ANNOUNCEMENT BAR (التنويه) ====================
+    // The dismissal is remembered per text, so new wording shows the bar again.
+    const ANNOUNCEMENT_DISMISS_KEY = 'kn_vocab_announcement_dismissed';
+
+    function announcementHash(text) {
+      let hash = 5381;
+      for (let i = 0; i < text.length; i += 1) {
+        hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+      }
+      return hash.toString(36);
+    }
+
+    function renderAnnouncement() {
+      const root = document.getElementById('announcement-root');
+      if (!root) return;
+
+      const text = typeof ANNOUNCEMENT_TEXT === 'string' ? ANNOUNCEMENT_TEXT.trim() : '';
+      if (!text) {
+        root.innerHTML = '';
+        root.classList.add('hidden');
+        return;
+      }
+
+      let dismissed = '';
+      try {
+        dismissed = localStorage.getItem(ANNOUNCEMENT_DISMISS_KEY) || '';
+      } catch (err) {
+        dismissed = '';
+      }
+      if (dismissed === announcementHash(text)) {
+        root.innerHTML = '';
+        root.classList.add('hidden');
+        return;
+      }
+
+      root.classList.remove('hidden');
+      root.innerHTML = '';
+
+      const bar = document.createElement('div');
+      bar.className = 'bg-gradient-to-r from-purple-950/95 via-[#17112B] to-purple-950/95 border-b border-purple-500/30';
+      bar.innerHTML = `
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-start gap-2">
+          <p class="flex-1 min-w-0 text-[11px] sm:text-xs leading-relaxed text-purple-100">${escapeHtml(text)}</p>
+          <button
+            type="button"
+            onclick="dismissAnnouncement()"
+            aria-label="إغلاق التنويه"
+            title="إغلاق"
+            class="shrink-0 w-6 h-6 rounded-lg bg-[#131020] hover:bg-purple-950/70 border border-purple-500/30 text-purple-200 flex items-center justify-center transition"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12"/><path d="M18 6 6 18"/>
+            </svg>
+          </button>
+        </div>`;
+      root.appendChild(bar);
+    }
+
+    function dismissAnnouncement() {
+      const text = typeof ANNOUNCEMENT_TEXT === 'string' ? ANNOUNCEMENT_TEXT.trim() : '';
+      if (text) {
+        try {
+          localStorage.setItem(ANNOUNCEMENT_DISMISS_KEY, announcementHash(text));
+        } catch (err) {
+          console.warn('Announcement dismissal not saved:', err);
+        }
+      }
+      const root = document.getElementById('announcement-root');
+      if (root) {
+        root.innerHTML = '';
+        root.classList.add('hidden');
+      }
     }
 
     // ==================== SPACED REPETITION NOTIFICATIONS (1D / 3D / 1W) ====================
@@ -2400,7 +2493,7 @@
 
       if (hint) {
         if (p === 'granted') {
-          hint.textContent = 'الإشعارات مفعلة: التنبيه هيظهر من المتصفح طالما الصفحة مفتوحة، وكمان جوه الصفحة.';
+          hint.textContent = 'الإشعارات مفعلة: التنبيه هيظهر جوه الصفحة، وكمان براها لو إشعارات المراجعة شغالة.';
           hint.className = 'text-[11px] leading-relaxed mt-1 text-emerald-300/85';
         } else if (p === 'denied') {
           hint.textContent = 'الإشعارات مرفوضة من إعدادات المتصفح. التذكيرات جوه الصفحة شغالة، ولو عايز إشعار برا الصفحة اسمح بيها من إعدادات الموقع في المتصفح.';
@@ -2418,6 +2511,8 @@
         const shouldShow = p === 'default' && !state.notifPromptDismissed;
         banner.classList.toggle('hidden', !shouldShow);
       }
+
+      renderPushBlock();
     }
 
     function promptNotificationPermissionOnEntry() {
@@ -2465,8 +2560,23 @@
             </li>
           </ul>
           <p class="text-[11px] text-slate-400 leading-relaxed mb-5">
-            التذكير بيظهر جوه الصفحة في كل الأحوال. إذن المتصفح بيخلي التنبيه يوصلك كمان من برّه الصفحة، والمتصفح لازم يكون مفتوح.
+            التذكير جوه الصفحة شغال دايمًا. ولو شغّلت إشعارات المراجعة تحت، الإشعار هيوصلك حتى لو الصفحة مقفولة.
           </p>
+          <div id="push-block" class="rounded-xl border border-purple-500/20 bg-[#07060B]/85 p-3 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-bold text-purple-200 text-[11px] sm:text-xs">إشعار والصفحة مقفولة</span>
+              <span id="push-state-badge" class="px-2 py-0.5 rounded-md border text-[10px] font-bold text-purple-300 border-purple-500/30">جاري الفحص</span>
+            </div>
+            <p id="push-hint" class="text-[11px] leading-relaxed text-slate-300 mb-2.5"></p>
+            <button
+              type="button"
+              id="push-toggle-btn"
+              onclick="toggleWebPush()"
+              class="w-full py-2.5 px-3 rounded-lg btn-purple-glow text-white font-bold text-xs"
+            >
+              تشغيل إشعارات المراجعة
+            </button>
+          </div>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
@@ -2486,6 +2596,7 @@
         </div>
       `;
       document.body.appendChild(modal);
+      renderPushBlock();
     }
 
     function dismissNotificationPermissionModal() {
@@ -2531,6 +2642,20 @@
 
         if (permission === 'granted') {
           notify('تمام! الإشعارات اتفعلت للتذكير بعد يوم، 3 أيام، وأسبوع.', 'success');
+          try {
+            const pushResult = await enableWebPush().catch(err => {
+              console.warn('Push enable failed:', err);
+              return { ok: false };
+            });
+            if (pushResult && pushResult.ok) {
+              notify('تمام! إشعارات المراجعة هتوصلك حتى لو الصفحة مقفولة.', 'success');
+            } else if (pushResult && pushResult.reason === 'ios-install') {
+              notify('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول، وبعدها فعّل الإشعارات.', 'neutral');
+            }
+            renderPushBlock();
+          } catch (pushErr) {
+            console.warn('Push enable error:', pushErr);
+          }
           try {
             new Notification('KN VOCAB — أداة للحفظ', {
               body: 'هنفكرك تراجع اللي حفظته بعد يوم، 3 أيام، وبعد أسبوع.',
@@ -2684,6 +2809,8 @@
         'تذكير مراجعة KN VOCAB (اختبار)',
         `${statusLine} (${sampleText})`
       );
+
+      sendPushTestIfEnabled();
     }
 
     function formatReminderDate(timestamp) {
@@ -6358,6 +6485,341 @@
         [array[i], array[j]] = [array[j], array[i]];
       }
       return array;
+    }
+  </script>
+  <!-- ==================== WEB PUSH: notifications while the page is closed ==================== -->
+  <script>
+    const PUSH_RECORD_KEY = 'kn_vocab_push_record';
+    const PUSH_SYNC_DEBOUNCE_MS = 1500;
+    let pushSyncTimer = null;
+    let pushBusy = false;
+
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    }
+
+    function isInstalledApp() {
+      if (window.navigator.standalone === true) return true;
+      return Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+
+    function pushCapable() {
+      return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    }
+
+    function readPushRecord() {
+      try {
+        const raw = localStorage.getItem(PUSH_RECORD_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writePushRecord(record) {
+      try {
+        if (record) localStorage.setItem(PUSH_RECORD_KEY, JSON.stringify(record));
+        else localStorage.removeItem(PUSH_RECORD_KEY);
+      } catch (err) {
+        console.warn('Push record save failed:', err);
+      }
+    }
+
+    // A reminder row is either one word ("Consistency") or a batch ("5 عناصر (...)").
+    function reminderWordCount(reminder) {
+      const match = /^(\d+)\s*عناصر/.exec(String((reminder && reminder.summary) || ''));
+      const parsed = match ? parseInt(match[1], 10) : 1;
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+    }
+
+    // The server only needs the due times still waiting, each with how many words it covers.
+    function pushDuePlan() {
+      const now = Date.now();
+      const buckets = new Map();
+      (state.reminders || []).forEach(reminder => {
+        if (!reminder || reminder.notified) return;
+        const dueAt = Number(reminder.dueAt);
+        if (!Number.isFinite(dueAt) || dueAt <= now) return;
+        const key = Math.round(dueAt);
+        buckets.set(key, (buckets.get(key) || 0) + reminderWordCount(reminder));
+      });
+      return Array.from(buckets.entries())
+        .map(([dueAt, count]) => ({ dueAt, count }))
+        .sort((a, b) => a.dueAt - b.dueAt)
+        .slice(0, 20);
+    }
+
+    async function pushRequest(url, method, body) {
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (err) {
+        data = null;
+      }
+      return { ok: response.ok, status: response.status, data };
+    }
+
+    // Called whenever the schedule changes (save, review, open): the browser owns the schedule,
+    // the server only keeps a copy of the next due times.
+    async function syncPushSchedule() {
+      const record = readPushRecord();
+      if (!record || !record.endpoint) return;
+      try {
+        await pushRequest('/api/subscribe', 'PUT', {
+          endpoint: record.endpoint,
+          token: record.token,
+          due: pushDuePlan()
+        });
+      } catch (err) {
+        console.warn('Push schedule sync failed:', err);
+      }
+    }
+
+    function schedulePushSync() {
+      if (!readPushRecord()) return;
+      clearTimeout(pushSyncTimer);
+      pushSyncTimer = setTimeout(() => { syncPushSchedule(); }, PUSH_SYNC_DEBOUNCE_MS);
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = window.atob(base64);
+      const output = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
+      return output;
+    }
+
+    async function registerPushWorker() {
+      const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+      return registration;
+    }
+
+    async function enableWebPush() {
+      if (isIOSDevice() && !isInstalledApp()) return { ok: false, reason: 'ios-install' };
+      if (!pushCapable()) return { ok: false, reason: 'unsupported' };
+
+      const registration = await registerPushWorker();
+
+      const keyResponse = await fetch('/api/vapid-public', { cache: 'no-store' });
+      if (!keyResponse.ok) return { ok: false, reason: 'server' };
+      const keyData = await keyResponse.json();
+      if (!keyData || !keyData.publicKey) return { ok: false, reason: 'server' };
+
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+        });
+      }
+
+      const result = await pushRequest('/api/subscribe', 'POST', {
+        subscription: subscription.toJSON(),
+        due: pushDuePlan(),
+        tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || ''
+      });
+      if (!result.ok || !result.data || !result.data.token) return { ok: false, reason: 'server' };
+
+      writePushRecord({ endpoint: subscription.endpoint, token: result.data.token, savedAt: Date.now() });
+      return { ok: true };
+    }
+
+    async function disableWebPush() {
+      const record = readPushRecord();
+      let subscription = null;
+      let endpoint = record && record.endpoint ? record.endpoint : '';
+
+      try {
+        const registration = await navigator.serviceWorker.getRegistration('/');
+        if (registration) subscription = await registration.pushManager.getSubscription();
+        if (subscription) endpoint = subscription.endpoint;
+      } catch (err) {
+        console.warn('Push lookup failed:', err);
+      }
+
+      if (endpoint) {
+        try {
+          await pushRequest('/api/subscribe', 'DELETE', { endpoint, token: record ? record.token : '' });
+        } catch (err) {
+          console.warn('Push delete failed:', err);
+        }
+      }
+
+      if (subscription) {
+        try {
+          await subscription.unsubscribe();
+        } catch (err) {
+          console.warn('Unsubscribe failed:', err);
+        }
+      }
+
+      writePushRecord(null);
+      return { ok: true };
+    }
+
+    async function toggleWebPush() {
+      if (pushBusy) return;
+      pushBusy = true;
+      renderPushBlock();
+
+      try {
+        if (readPushRecord()) {
+          await disableWebPush();
+          notify('تمام، إشعارات المراجعة اتوقفت، واشتراكك اتحذف من السيرفر.', 'success');
+        } else {
+          if (currentPermission() !== 'granted') {
+            if (!notificationSupport()) {
+              notify('المتصفح ده مش بيدعم الإشعارات.', 'neutral');
+              return;
+            }
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+              notify('من غير إذن الإشعارات مفيش إشعار هيوصلك. تقدر تسمح بيها من إعدادات الموقع في المتصفح.', 'error');
+              updateNotificationPermissionUI();
+              return;
+            }
+          }
+
+          const result = await enableWebPush();
+          if (result.ok) {
+            notify('تمام! هنبعتلك إشعار وقت ما ييجي معاد المراجعة، حتى لو الصفحة مقفولة.', 'success');
+          } else if (result.reason === 'ios-install') {
+            notify('على الآيفون لازم تضيف الموقع للشاشة الرئيسية الأول، وبعدها افتحه من الأيقونة وفعّل الإشعارات.', 'neutral');
+          } else if (result.reason === 'unsupported') {
+            notify('المتصفح ده مش بيدعم الإشعارات برا الصفحة. التذكير هيفضل جوه الصفحة.', 'neutral');
+          } else {
+            notify('حصلت مشكلة في تشغيل إشعارات المراجعة. جرّب تاني بعد شوية.', 'error');
+          }
+        }
+      } catch (err) {
+        console.error('Push toggle error:', err);
+        notify('حصلت مشكلة في تشغيل إشعارات المراجعة.', 'error');
+      } finally {
+        pushBusy = false;
+        renderPushBlock();
+        updateNotificationPermissionUI();
+      }
+    }
+
+    function pushStatusInfo() {
+      if (isIOSDevice() && !isInstalledApp()) {
+        return {
+          state: 'ios',
+          badge: 'محتاجة تضيفه للشاشة',
+          cls: 'text-amber-300 border-amber-500/30',
+          canToggle: false,
+          hint: 'على الآيفون الإشعارات بتشتغل بعد ما تضيف الموقع للشاشة الرئيسية: من سفاري دوس زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتحه من الأيقونة وفعّل الإشعارات.'
+        };
+      }
+      if (!pushCapable()) {
+        return {
+          state: 'unsupported',
+          badge: 'مش مدعومة',
+          cls: 'text-amber-300 border-amber-500/30',
+          canToggle: false,
+          hint: 'المتصفح ده مش بيدعم إشعارات برا الصفحة، فالتذكير هيظهر جوه الصفحة بس.'
+        };
+      }
+      if (readPushRecord()) {
+        return {
+          state: 'on',
+          badge: 'شغالة',
+          cls: 'text-emerald-300 border-emerald-500/30',
+          canToggle: true,
+          hint: 'هنبعتلك إشعار وقت ما ييجي معاد المراجعة، حتى لو الصفحة مقفولة.'
+        };
+      }
+      if (currentPermission() === 'denied') {
+        return {
+          state: 'denied',
+          badge: 'مرفوضة',
+          cls: 'text-rose-300 border-rose-500/30',
+          canToggle: false,
+          hint: 'المتصفح رافض الإشعارات للموقع ده. اسمح بيها من إعدادات الموقع في المتصفح، وبعدها ارجع هنا وشغّلها.'
+        };
+      }
+      return {
+        state: 'off',
+        badge: 'مقفولة',
+        cls: 'text-purple-300 border-purple-500/30',
+        canToggle: true,
+        hint: 'لو شغلتها، هيوصلك إشعار لما يكون عندك كلمات مستنية المراجعة حتى لو الصفحة مقفولة.'
+      };
+    }
+
+    function renderPushBlock() {
+      const info = pushStatusInfo();
+      const badge = document.getElementById('push-state-badge');
+      const hint = document.getElementById('push-hint');
+      const button = document.getElementById('push-toggle-btn');
+      const line = document.getElementById('push-status-line');
+
+      if (badge) {
+        badge.textContent = info.badge;
+        badge.className = `px-2 py-0.5 rounded-md border text-[10px] font-bold ${info.cls}`;
+      }
+      if (hint) hint.textContent = info.hint;
+      if (button) {
+        const duplicateOfPermissionButton = info.state === 'off' && currentPermission() !== 'granted';
+        if (!info.canToggle || duplicateOfPermissionButton) {
+          button.classList.add('hidden');
+        } else {
+          button.classList.remove('hidden');
+          button.textContent = info.state === 'on' ? 'إيقاف إشعارات المراجعة' : 'تشغيل إشعارات المراجعة';
+          button.className = info.state === 'on'
+            ? 'w-full py-2.5 px-3 rounded-lg bg-[#131020] border border-rose-500/35 hover:border-rose-400 text-rose-200 font-bold text-xs transition'
+            : 'w-full py-2.5 px-3 rounded-lg btn-purple-glow text-white font-bold text-xs';
+        }
+        button.disabled = pushBusy;
+      }
+      if (line) {
+        line.textContent = info.state === 'on'
+          ? 'إشعارات المراجعة شغالة: هتوصلك حتى لو الصفحة مقفولة.'
+          : info.state === 'ios'
+            ? 'على الآيفون: ضيف الموقع للشاشة الرئيسية الأول عشان الإشعارات تشتغل.'
+            : info.state === 'unsupported'
+              ? 'المتصفح ده مش بيدعم إشعارات برا الصفحة، فالتذكير جوه الصفحة بس.'
+              : info.state === 'denied'
+                ? 'الإشعارات مرفوضة من المتصفح، فالتذكير جوه الصفحة بس.'
+                : 'إشعارات المراجعة برا الصفحة مقفولة. تقدر تشغلها من جرس الإشعارات فوق.';
+      }
+    }
+
+    async function sendPushTestIfEnabled() {
+      const record = readPushRecord();
+      if (!record || !record.endpoint) return;
+      try {
+        const result = await pushRequest('/api/push-test', 'POST', { endpoint: record.endpoint, token: record.token });
+        if (result.ok) notify('بعتنالك إشعار اختبار من السيرفر. اقفل الصفحة وشوفه.', 'success');
+        else notify('إشعار الاختبار من السيرفر ماحصلش. اتأكد إن إشعارات المراجعة شغالة.', 'neutral');
+      } catch (err) {
+        console.warn('Push test failed:', err);
+      }
+    }
+
+    function initWebPush() {
+      if (!pushCapable()) {
+        renderPushBlock();
+        return;
+      }
+      registerPushWorker().catch(err => console.warn('Service worker registration failed:', err));
+      renderPushBlock();
+      if (readPushRecord()) syncPushSchedule();
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          renderPushBlock();
+          schedulePushSync();
+        }
+      });
     }
   </script>
 </body>
