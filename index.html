@@ -688,9 +688,6 @@
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="relative z-10 flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
 
-    <!-- ==================== VIEW 1: WELCOME (NAME ENTRY) ==================== -->
-    <section id="view-welcome" class="view-animate max-w-lg mx-auto w-full">
-
       <!-- ===== Download hero: 3D particle logo ===== -->
       <div id="download-hero" class="download-hero rounded-2xl mb-6 relative overflow-hidden">
         <div class="relative h-[190px] sm:h-[210px] w-full">
@@ -723,6 +720,10 @@
         </div>
         <canvas id="download-burst" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
       </div>
+
+
+    <!-- ==================== VIEW 1: WELCOME (NAME ENTRY) ==================== -->
+    <section id="view-welcome" class="view-animate max-w-lg mx-auto w-full">
 
       <div class="glass-panel rounded-2xl p-6 sm:p-10 relative overflow-hidden">
         <!-- Subtle top glow line -->
@@ -4113,6 +4114,9 @@
         if (el) el.classList.add('hidden');
       });
 
+      const hero = document.getElementById('download-hero');
+      if (hero) hero.classList.toggle('hidden', !(viewId === 'welcome' || viewId === 'mode'));
+
       const target = document.getElementById(`view-${viewId}`);
       if (target) {
         target.classList.remove('hidden');
@@ -6688,8 +6692,26 @@
       hostAnswer: null,
       guestAnswer: null,
       timer: null,
+      announce: null,
       live: false
     };
+
+    // The public broker keeps nothing, so a join sent before the host is listening is
+    // simply lost. Both sides keep calling out until they hear each other.
+    function battleStartAnnounce() {
+      battleStopAnnounce();
+      battle.announce = setInterval(() => {
+        if (!battle.net) return;
+        battle.net.send({ t: battle.role === 'host' ? 'here' : 'join' });
+      }, 2200);
+    }
+
+    function battleStopAnnounce() {
+      if (battle.announce) {
+        clearInterval(battle.announce);
+        battle.announce = null;
+      }
+    }
 
     function loadMqtt() {
       if (window.mqtt) return Promise.resolve(window.mqtt);
@@ -6800,6 +6822,7 @@
       try {
         battle.net = await battleConnect(battle.room, battleOnMessage);
         battle.live = true;
+        battleStartAnnounce();
       } catch (err) {
         battleError('مش قادر أوصل بالشبكة. جرّب تاني.');
         battleScreen('lobby');
@@ -6833,6 +6856,7 @@
         battle.net = await battleConnect(code, battleOnMessage);
         battle.live = true;
         battle.net.send({ t: 'join' });
+        battleStartAnnounce();
         if (waitText) waitText.textContent = 'مستنيين صاحب الغرفة يبدأ…';
       } catch (err) {
         battleError('مش قادر أوصل بالشبكة. جرّب تاني.');
@@ -6841,6 +6865,7 @@
     }
 
     function battleLeave(silent) {
+      battleStopAnnounce();
       if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
       if (battle.net) { try { battle.net.close(); } catch (e) {} }
       battle.net = null;
@@ -6858,12 +6883,15 @@
       if (!msg || !msg.t) return;
 
       if (msg.t === 'join' && battle.role === 'host') {
+        if (battle.live && battle.idx >= 0) return;
+        battleStopAnnounce();
         battle.net.send({ t: 'start', qs: battle.questions });
         battleBegin();
         return;
       }
 
       if (msg.t === 'start' && battle.role === 'guest') {
+        battleStopAnnounce();
         battle.questions = Array.isArray(msg.qs) ? msg.qs : [];
         battleBegin();
         return;
