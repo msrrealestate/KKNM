@@ -60,12 +60,72 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+    /* Android WebView inflates font sizes on its own (font boosting), which blew the
+       layout up on a phone. This keeps text at the size the page asks for. */
+    html {
+      -webkit-text-size-adjust: 100%;
+      -moz-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    /* Very narrow phones: keep the header on one clean row. */
+    @media (max-width: 400px) {
+      #header-streak-unit { display: none; }
+      .header-streak-btn { padding-left: 0.5rem; padding-right: 0.5rem; }
+      #header-user-badge { padding-left: 0.5rem; padding-right: 0.5rem; }
+      .header-controls { gap: 0.4rem; }
+    }
+
     body {
       font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
       background-color: #07060B;
       color: #F8FAFC;
       overflow-x: hidden;
     }
+
+    /* Download hero: loud, colourful, but every animation is a one-shot burst
+       so scrolling stays smooth on a weak phone. */
+    .download-hero {
+      background:
+        radial-gradient(120% 130% at 88% -10%, rgba(236,72,153,0.42), transparent 58%),
+        radial-gradient(110% 120% at -10% 110%, rgba(34,211,238,0.26), transparent 55%),
+        linear-gradient(135deg, #2b0a4d 0%, #170621 46%, #0a0713 100%);
+      border: 1px solid rgba(236,72,153,0.38);
+      box-shadow: 0 14px 34px -16px rgba(236,72,153,0.55), inset 0 1px 0 rgba(255,255,255,0.07);
+    }
+    .download-btn {
+      background: linear-gradient(90deg, #f0abfc, #c026d3 46%, #7c3aed);
+      box-shadow: 0 10px 26px -10px rgba(192,38,211,0.95);
+      transition: transform 0.12s ease;
+    }
+    .download-btn:active { transform: translateY(1px) scale(0.99); }
+    .download-kicker {
+      background: linear-gradient(90deg, #f0abfc, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Streak chip: purple flame, soft glow, gentle flicker */
+    .header-streak-btn {
+      background: radial-gradient(120% 130% at 82% 8%, rgba(192,132,252,0.30), rgba(124,58,237,0.12) 55%, rgba(19,16,32,0.92));
+      border: 1px solid rgba(192,132,252,0.45);
+      box-shadow: 0 0 10px rgba(168,85,247,0.25), inset 0 0 8px rgba(192,132,252,0.10);
+    }
+    .header-streak-btn:hover {
+      border-color: rgba(232,121,249,0.7);
+    }
+    /* No continuous animation here: an always-running filter animation makes the
+       whole page repaint and scrolling stutters on a weak phone. */
+    .streak-flame {
+      transform-origin: 50% 85%;
+    }
+    @keyframes streakPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .streak-pop { animation: streakPop 0.4s ease-out; }
 
     .font-en {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -478,13 +538,16 @@
         <button id="nav-tab-dictionary" onclick="showView('dictionary')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white flex items-center gap-2">
           القاموس
         </button>
+        <button id="nav-tab-battle" onclick="showView('battle')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white">
+          حرب الكلمات
+        </button>
         <button id="nav-tab-about" onclick="showView('about')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-400 hover:text-white">
           عن الموقع
         </button>
       </nav>
 
       <!-- Right Controls: Notification Bell + Live Audio Visualizer + User Badge -->
-      <div class="flex items-center gap-2.5">
+      <div class="header-controls flex items-center gap-2.5">
         <!-- Sound On / Muted -->
         <button
           type="button"
@@ -513,6 +576,33 @@
             <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
           </svg>
           <span id="header-notif-dot" class="w-2 h-2 rounded-full bg-purple-400 absolute top-1.5 right-1.5"></span>
+        </button>
+
+        <!-- Streak: consecutive days with practice -->
+        <button
+          type="button"
+          id="header-streak"
+          onclick="showStreakInfo()"
+          title="الأيام المتتالية"
+          class="header-streak-btn h-9 px-2.5 rounded-xl flex items-center gap-1.5 transition"
+        >
+          <svg class="streak-flame w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="streakFlameGrad" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f5d0fe"/>
+                <stop offset="42%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+              <linearGradient id="streakFlameInner" x1="12" y1="10" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fdf4ff"/>
+                <stop offset="100%" stop-color="#e9d5ff"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#streakFlameGrad)" d="M12.6 2c.5 3.4-1.1 5.2-2.8 6.9C7.9 10.8 6 12.7 6 15.6a6 6 0 0 0 12 0c0-2.4-1.1-4-2.2-5.3-.3 1.4-1 2.3-2 2.7.9-3.7.7-7.5-1.2-11z"/>
+            <path fill="url(#streakFlameInner)" opacity="0.95" d="M12.3 12.4c.3 1.8-.6 2.7-1.4 3.6-.8.9-1.4 1.7-1.4 2.9a2.9 2.9 0 0 0 5.8 0c0-1.2-.6-2-1.1-2.6-.2.7-.5 1.1-1 1.4.4-1.9.4-3.9-.9-5.3z"/>
+          </svg>
+          <span id="header-streak-days" class="text-sm font-black leading-none tabular-nums text-white">0</span>
+          <span id="header-streak-unit" class="text-[10px] font-bold leading-none text-purple-300">يوم</span>
         </button>
 
         <!-- Mini Audio Equalizer Indicator -->
@@ -548,6 +638,9 @@
       </button>
       <button id="mob-tab-dictionary" onclick="showView('dictionary')" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1">
         القاموس
+      </button>
+      <button id="mob-tab-battle" onclick="showView('battle')" class="flex-1 py-1 px-1 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1">
+        حرب
       </button>
       <button id="mob-tab-about" onclick="showView('about')" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] whitespace-nowrap text-slate-400 flex items-center justify-center gap-1">
         عن الموقع
@@ -597,6 +690,40 @@
 
     <!-- ==================== VIEW 1: WELCOME (NAME ENTRY) ==================== -->
     <section id="view-welcome" class="view-animate max-w-lg mx-auto w-full">
+
+      <!-- ===== Download hero: 3D particle logo ===== -->
+      <div id="download-hero" class="download-hero rounded-2xl mb-6 relative overflow-hidden">
+        <div class="relative h-[190px] sm:h-[210px] w-full">
+          <canvas id="hero3d" class="absolute inset-0 w-full h-full touch-none"></canvas>
+          <canvas id="hero-war" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+          <div id="hero3d-fallback" class="absolute inset-0 flex items-center justify-center">
+            <span class="text-5xl font-black font-en tracking-tight text-white/90">KN</span>
+          </div>
+        </div>
+        <div class="relative px-5 sm:px-7 pb-5 sm:pb-7 -mt-2">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="download-kicker text-[11px] font-black tracking-[0.2em] font-en">ANDROID APK</span>
+            <span class="text-[11px] font-bold text-purple-200/75">نسخة 2.6 · 33 ميجا</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight mb-1.5">خد البرنامج على تليفونك</h2>
+          <p class="text-xs sm:text-sm text-purple-100/75 mb-5 leading-relaxed">
+            بيشتغل من غير نت: النطق، قراءة الصفحات بالكاميرا، التذكيرات، والاستريك.
+          </p>
+          <button
+            id="download-apk-btn"
+            type="button"
+            onclick="downloadApk(event)"
+            class="download-btn relative w-full py-3.5 rounded-xl font-black text-base text-white flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>
+            </svg>
+            <span>حمّل التطبيق</span>
+          </button>
+        </div>
+        <canvas id="download-burst" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+      </div>
+
       <div class="glass-panel rounded-2xl p-6 sm:p-10 relative overflow-hidden">
         <!-- Subtle top glow line -->
         <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
@@ -716,6 +843,47 @@
           </div>
         </button>
       </div>
+
+      <!-- Exam mode -->
+      <button
+        type="button"
+        onclick="openExamSetup()"
+        class="mt-6 w-full text-right glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-purple-400/70 transition group"
+      >
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-500/40 text-purple-300 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white">امتحان</p>
+            <p class="text-[11px] text-slate-400 mt-1">امتحن نفسك في كلماتك، وتظبّط الإعدادات قبل ما تبدأ.</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-purple-300 bg-purple-950/70 border border-purple-500/30 px-3 py-1.5 rounded-lg shrink-0">ابدأ</span>
+      </button>
+
+      <!-- Scan a page (photo -> words) -->
+      <button
+        type="button"
+        onclick="openScanPicker()"
+        class="mt-6 w-full text-right glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-purple-400/70 transition group"
+      >
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-500/40 text-purple-300 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white">امسح صفحة من الكتاب</p>
+            <p class="text-[11px] text-slate-400 mt-1">صوّر الصفحة والبرنامج يقرأ الكلمات ومعانيها، وانت تراجع وتحفظ. الصورة بتتبعت لجوجل عشان تتقرأ.</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-purple-300 bg-purple-950/70 border border-purple-500/30 px-3 py-1.5 rounded-lg shrink-0">صوّر</span>
+      </button>
+      <input id="scan-file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanFileChosen(event)">
 
       <!-- Review Saved Items Shortcut (مراجعة) -->
       <button
@@ -967,6 +1135,9 @@
         <button id="btn-mode-mcq" onclick="switchWordSubMode('mcq')" class="flex-1 px-3 py-2 rounded-lg text-slate-400 transition">
           اختيار من متعدد
         </button>
+        <button id="btn-mode-typing" onclick="switchWordSubMode('typing')" class="flex-1 px-3 py-2 rounded-lg text-slate-400 transition">
+          كتابة
+        </button>
       </div>
 
       <!-- Thin Glowing Progress Bar -->
@@ -1137,6 +1308,53 @@
           </div>
         </div>
       </div>
+
+      <!-- SUB-VIEW 3: TYPE THE ANSWER -->
+      <div id="panel-typing" class="hidden">
+        <div class="glass-panel rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-5">
+            <span id="typing-label" class="text-xs font-semibold text-purple-300/80">اكتب الكلمة بالإنجليزي</span>
+            <button
+              type="button"
+              id="btn-typing-reverse"
+              onclick="toggleTypingDirection()"
+              class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#131020] border border-purple-500/25 text-purple-300 hover:border-purple-400 transition"
+            >
+              اعكس الاتجاه
+            </button>
+          </div>
+
+          <div id="typing-prompt" class="arabic-text text-2xl sm:text-3xl font-extrabold text-white text-center mb-2 leading-snug">—</div>
+          <div id="typing-hint" class="text-center text-[11px] text-slate-500 mb-6">—</div>
+
+          <input
+            id="typing-input"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();submitTypedAnswer();}"
+            class="w-full px-4 py-3.5 rounded-xl bg-[#07060B] border border-purple-500/25 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none font-en text-xl font-bold text-center text-white placeholder-slate-600 transition"
+            placeholder="type here..."
+          >
+
+          <div id="typing-banner" class="hidden mt-4 rounded-xl p-3 text-center text-sm font-bold"></div>
+
+          <div class="mt-5 flex gap-2">
+            <button type="button" id="btn-typing-check" onclick="submitTypedAnswer()" class="flex-1 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition">
+              تحقق
+            </button>
+            <button type="button" id="btn-typing-retry" onclick="retryTyping()" class="hidden px-4 py-3 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 text-sm font-semibold transition">
+              حاول تاني
+            </button>
+            <button type="button" id="btn-typing-next" onclick="nextTyping()" class="hidden px-4 py-3 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 text-sm font-semibold transition">
+              التالي
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== VIEW 5C: SENTENCES WORD-ORDERING WORKOUT ==================== -->
@@ -1253,6 +1471,145 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW: EXAM SETUP ==================== -->
+    <section id="view-exam-setup" class="hidden view-animate max-w-xl mx-auto w-full">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <button onclick="goHome()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">رجوع</button>
+      </div>
+
+      <h2 class="text-xl font-bold text-white mb-1">إعدادات الامتحان</h2>
+      <p class="text-[11px] text-slate-400 mb-5">ظبّطها زي ما تحب وبعدين ابدأ.</p>
+
+      <div class="glass-panel rounded-2xl p-4 mb-3">
+        <p class="text-xs font-bold text-purple-300 mb-2">عدد الأسئلة</p>
+        <div class="flex gap-2">
+          <button type="button" data-exam-count="10" onclick="setExamOpt('count', 10)" class="exam-pill flex-1 py-2 rounded-xl border text-sm font-bold transition">١٠</button>
+          <button type="button" data-exam-count="20" onclick="setExamOpt('count', 20)" class="exam-pill flex-1 py-2 rounded-xl border text-sm font-bold transition">٢٠</button>
+          <button type="button" data-exam-count="30" onclick="setExamOpt('count', 30)" class="exam-pill flex-1 py-2 rounded-xl border text-sm font-bold transition">٣٠</button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 mb-3">
+        <p class="text-xs font-bold text-purple-300 mb-2">نوع السؤال</p>
+        <div class="flex gap-2">
+          <button type="button" data-exam-type="typing" onclick="setExamOpt('type', 'typing')" class="exam-pill flex-1 py-2 rounded-xl border text-[11px] font-bold transition">كتابة</button>
+          <button type="button" data-exam-type="mcq" onclick="setExamOpt('type', 'mcq')" class="exam-pill flex-1 py-2 rounded-xl border text-[11px] font-bold transition">اختيار</button>
+          <button type="button" data-exam-type="mixed" onclick="setExamOpt('type', 'mixed')" class="exam-pill flex-1 py-2 rounded-xl border text-[11px] font-bold transition">مختلط</button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 mb-3 space-y-3">
+        <button type="button" onclick="toggleExamOpt('hints')" class="w-full flex items-center justify-between">
+          <span class="text-sm font-semibold text-white">تلميحات</span>
+          <span id="exam-opt-hints" class="text-xs font-bold px-3 py-1 rounded-lg border">—</span>
+        </button>
+        <button type="button" onclick="toggleExamOpt('tricks')" class="w-full flex items-center justify-between">
+          <span class="text-sm font-semibold text-white">تركات الحفظ</span>
+          <span id="exam-opt-tricks" class="text-xs font-bold px-3 py-1 rounded-lg border">—</span>
+        </button>
+        <button type="button" onclick="toggleExamOpt('timer')" class="w-full flex items-center justify-between">
+          <span class="text-sm font-semibold text-white">مؤقت</span>
+          <span id="exam-opt-timer" class="text-xs font-bold px-3 py-1 rounded-lg border">—</span>
+        </button>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 mb-5">
+        <p class="text-xs font-bold text-purple-300 mb-2">الأسئلة من</p>
+        <div class="flex gap-2">
+          <button type="button" data-exam-source="all" onclick="setExamOpt('source', 'all')" class="exam-pill flex-1 py-2 rounded-xl border text-[11px] font-bold transition">كل الكلمات</button>
+          <button type="button" data-exam-source="weak" onclick="setExamOpt('source', 'weak')" class="exam-pill flex-1 py-2 rounded-xl border text-[11px] font-bold transition">الأضعف</button>
+        </div>
+      </div>
+
+      <button type="button" onclick="startExam()" class="w-full py-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-base font-bold transition">
+        ابدأ الامتحان
+      </button>
+    </section>
+
+    <!-- ==================== VIEW: EXAM ==================== -->
+    <section id="view-exam" class="hidden view-animate max-w-xl mx-auto w-full">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <button onclick="finishExamEarly()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">إنهاء الامتحان</button>
+        <div class="flex items-center gap-3">
+          <span id="exam-timer" class="font-en text-xs font-bold text-purple-300 hidden">0:00</span>
+          <span id="exam-counter" class="font-en text-xs font-bold text-purple-300">1 / 10</span>
+        </div>
+      </div>
+
+      <div class="w-full h-1.5 bg-[#131020] rounded-full overflow-hidden mb-6 border border-purple-500/15">
+        <div id="exam-progress-fill" class="bar-animated h-full bg-gradient-to-r from-purple-600 to-fuchsia-500" style="width: 0%"></div>
+      </div>
+
+      <div id="exam-question-wrap">
+        <div class="glass-panel rounded-2xl p-5 sm:p-7">
+          <p id="exam-question-label" class="text-[11px] font-semibold text-purple-300/80 mb-3">—</p>
+          <div id="exam-prompt" class="arabic-text text-2xl sm:text-3xl font-extrabold text-white text-center mb-3 leading-snug">—</div>
+          <div id="exam-hint" class="hidden hint-box mb-4"></div>
+          <div id="exam-trick" class="hidden hint-box mb-4"></div>
+
+          <div id="exam-typing-wrap" class="hidden">
+            <input id="exam-input" type="text" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();nextExamQuestion();}"
+              class="w-full px-4 py-3.5 rounded-xl bg-[#07060B] border border-purple-500/25 focus:border-purple-500 focus:outline-none font-en text-xl font-bold text-center text-white placeholder-slate-600"
+              placeholder="type here...">
+          </div>
+
+          <div id="exam-mcq-wrap" class="hidden space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div id="exam-result-wrap" class="hidden">
+        <div class="glass-panel rounded-2xl p-5 sm:p-7 text-center mb-4">
+          <p class="text-xs font-semibold text-purple-300/80 mb-2">نتيجتك</p>
+          <p id="exam-score" class="font-en text-4xl font-extrabold text-white mb-2">0%</p>
+          <p id="exam-score-line" class="text-sm text-slate-300">—</p>
+        </div>
+        <div id="exam-wrong-list" class="space-y-2 mb-4"></div>
+        <button type="button" onclick="goHome()" class="w-full py-3.5 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-200 font-bold text-sm">رجوع للرئيسية</button>
+      </div>
+
+      <div id="exam-next-bar" class="mt-4">
+        <button type="button" id="exam-next-btn" onclick="nextExamQuestion()" class="w-full py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition">
+          التالي
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SCAN A PAGE (photo -> words) ==================== -->
+    <section id="view-scan" class="hidden view-animate max-w-xl mx-auto w-full">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <button onclick="closeScanView()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+          رجوع
+        </button>
+        <span id="scan-counter" class="font-en text-xs font-bold text-purple-300"></span>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 mb-4">
+        <div class="flex items-center gap-3">
+          <img id="scan-thumb" class="w-14 h-16 rounded-lg object-cover border border-purple-500/25 hidden" alt="">
+          <div class="min-w-0">
+            <p id="scan-summary" class="text-sm font-bold text-white">بقرأ الصفحة...</p>
+            <p id="scan-sub" class="text-[11px] text-slate-400 mt-1">عدّل أي حاجة وبعدين احفظ.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[10.5px] leading-relaxed text-slate-500 mb-3 px-1">
+        الصورة بتتبعت لجوجل (Gemini) عشان تتقرأ. استخدم صفحة كتاب عادية من غير اسمك أو رقمك أو أي بيانات شخصية.
+      </p>
+
+      <div id="scan-rows" class="space-y-2"></div>
+
+      <div class="mt-5 flex gap-2">
+        <button type="button" id="btn-scan-save" onclick="saveScannedWords()" class="flex-1 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition">
+          حفظ الكل
+        </button>
+        <button type="button" onclick="addScanRow()" class="px-4 py-3.5 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 text-sm font-semibold transition">
+          إضافة يدوي
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 5D: REVIEW SAVED ITEMS (مراجعة) ==================== -->
     <section id="view-review" class="hidden view-animate max-w-xl mx-auto w-full">
       <!-- Top Session Bar -->
@@ -1274,6 +1631,9 @@
         <button id="btn-review-sent" onclick="switchReviewMode('sentences')" class="flex-1 px-3 py-2 rounded-lg text-slate-400 transition">
           ترتيب الجمل
         </button>
+        <button id="btn-review-typing" onclick="switchReviewMode('typing')" class="flex-1 px-3 py-2 rounded-lg text-slate-400 transition">
+          كتابة
+        </button>
       </div>
 
       <!-- Thin Glowing Progress Bar -->
@@ -1288,6 +1648,52 @@
         <span id="review-item-type" class="text-[11px] font-bold text-purple-300 bg-purple-950/70 border border-purple-500/25 px-2 py-0.5 rounded-md">
           كلمة
         </span>
+      </div>
+
+      <!-- PANEL C: TYPE THE ANSWER -->
+      <div id="review-panel-typing" class="hidden">
+        <div class="glass-panel rounded-2xl p-5 sm:p-7">
+          <div class="flex items-center justify-between mb-5">
+            <span id="review-typing-label" class="text-xs font-semibold text-purple-300/80">اكتب الكلمة بالإنجليزي</span>
+            <button
+              type="button"
+              onclick="toggleReviewTypingDirection()"
+              class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#131020] border border-purple-500/25 text-purple-300 hover:border-purple-400 transition"
+            >
+              اعكس الاتجاه
+            </button>
+          </div>
+
+          <div id="review-typing-prompt" class="arabic-text text-2xl sm:text-3xl font-extrabold text-white text-center mb-2 leading-snug">—</div>
+          <div id="review-typing-hint" class="text-center text-[11px] text-slate-500 mb-6">—</div>
+
+          <input
+            id="review-typing-input"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();submitReviewTyped();}"
+            class="w-full px-4 py-3.5 rounded-xl bg-[#07060B] border border-purple-500/25 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none font-en text-xl font-bold text-center text-white placeholder-slate-600 transition"
+            placeholder="type here..."
+          >
+
+          <div id="review-typing-banner" class="hidden mt-4 rounded-xl p-3 text-center text-sm font-bold"></div>
+
+          <div class="mt-5 flex gap-2">
+            <button type="button" id="btn-review-typing-check" onclick="submitReviewTyped()" class="flex-1 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition">
+              تحقق
+            </button>
+            <button type="button" id="btn-review-typing-retry" onclick="retryReviewTyping()" class="hidden px-4 py-3 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 text-sm font-semibold transition">
+              حاول تاني
+            </button>
+            <button type="button" id="btn-review-typing-next" onclick="nextReviewTyped()" class="hidden px-4 py-3 rounded-xl bg-[#131020] border border-purple-500/25 text-slate-300 text-sm font-semibold transition">
+              التالي
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- PANEL A: FLASHCARDS -->
@@ -1804,6 +2210,84 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW: LIVE WORD BATTLE ==================== -->
+    <section id="view-battle" class="hidden view-animate max-w-xl mx-auto w-full">
+
+      <!-- Lobby -->
+      <div id="battle-lobby" class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-fuchsia-500 to-transparent"></div>
+        <h2 class="text-2xl font-black text-white mb-1">حرب الكلمات ⚔️</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mb-6 leading-relaxed">
+          نفس الكلمة تظهرلك انت وصاحبك في نفس اللحظة — اللي يجاوب الأول ياخد النقطة.
+        </p>
+
+        <button onclick="battleCreate()" class="download-btn w-full py-3.5 rounded-xl font-black text-base text-white mb-3">اعمل غرفة</button>
+
+        <div class="flex items-center gap-2 my-4">
+          <span class="flex-1 h-px bg-purple-500/20"></span>
+          <span class="text-[11px] font-bold text-slate-500">أو</span>
+          <span class="flex-1 h-px bg-purple-500/20"></span>
+        </div>
+
+        <label class="block text-xs font-semibold text-purple-300/80 mb-2">كود الغرفة</label>
+        <div class="flex gap-2">
+          <input id="battle-code-input" type="text" maxlength="6" autocomplete="off" placeholder="ABC12"
+                 class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-[#07060B]/90 border border-purple-500/25 focus:border-purple-500 focus:outline-none text-lg font-black tracking-[0.25em] text-center font-en text-white placeholder-slate-700" />
+          <button onclick="battleJoin()" class="shrink-0 px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition">ادخل</button>
+        </div>
+
+        <p id="battle-error" class="hidden mt-3 text-xs font-bold text-rose-400"></p>
+      </div>
+
+      <!-- Waiting -->
+      <div id="battle-wait" class="hidden glass-panel rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <p class="text-xs font-bold text-purple-300/80 mb-2">كود الغرفة</p>
+        <div id="battle-code-show" class="text-4xl font-black tracking-[0.3em] font-en text-white mb-4">-----</div>
+        <p id="battle-wait-text" class="text-sm text-slate-400 mb-6">ابعت الكود لصاحبك يستنى يدخل…</p>
+        <div class="flex items-center justify-center gap-2 mb-6">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+          <span class="text-xs text-slate-500">مستنيين اللاعب التاني</span>
+        </div>
+        <button onclick="battleLeave()" class="text-xs font-bold text-slate-400 hover:text-rose-400 transition">إلغاء</button>
+      </div>
+
+      <!-- Game -->
+      <div id="battle-game" class="hidden">
+        <div class="flex items-center justify-between mb-4 px-1">
+          <div class="text-center">
+            <p class="text-[10px] font-bold text-slate-500 mb-0.5">انت</p>
+            <p id="battle-score-me" class="text-2xl font-black text-white leading-none">0</p>
+          </div>
+          <div class="text-center">
+            <p id="battle-round" class="text-[11px] font-bold text-purple-300/80">سؤال 1 / 8</p>
+            <div class="w-24 h-1 rounded-full bg-purple-950/80 mt-1 overflow-hidden">
+              <div id="battle-progress" class="h-full bg-gradient-to-r from-fuchsia-400 to-cyan-400" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="text-center">
+            <p class="text-[10px] font-bold text-slate-500 mb-0.5">الخصم</p>
+            <p id="battle-score-them" class="text-2xl font-black text-white leading-none">0</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
+          <p id="battle-word" class="font-en text-3xl sm:text-4xl font-black text-white mb-6 break-words">—</p>
+          <div id="battle-choices" class="grid grid-cols-2 gap-2.5"></div>
+          <p id="battle-feedback" class="mt-4 text-sm font-black h-5"></p>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="battle-result" class="hidden glass-panel rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-fuchsia-500 to-transparent"></div>
+        <p id="battle-result-title" class="text-3xl font-black text-white mb-2">خلصت!</p>
+        <p id="battle-result-score" class="text-sm font-bold text-purple-200/80 mb-6">0 — 0</p>
+        <button onclick="battleCreate()" class="download-btn w-full py-3.5 rounded-xl font-black text-base text-white mb-2">غرفة جديدة</button>
+        <button onclick="battleLeave()" class="w-full py-2.5 rounded-xl border border-purple-500/25 text-slate-300 font-bold text-sm">رجوع</button>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 9: DICTIONARY (القاموس) ==================== -->
     <section id="view-dictionary" class="hidden view-animate max-w-3xl mx-auto w-full">
       <div class="glass-panel rounded-2xl p-5 sm:p-8">
@@ -1995,7 +2479,7 @@
     // ==================== التنويه ====================
     // اكتب التنويه بين العلامتين " " وخلاص، مثال:  const ANNOUNCEMENT_TEXT = "الموقع هيتوقف يوم الجمعة من 8 لـ 10 بالليل";
     // ولو مش عايز تنويه يظهر خالص، سيبها فاضية كده:  const ANNOUNCEMENT_TEXT = "";
-    const ANNOUNCEMENT_TEXT = "لو شوفت الرساله دي ومحفظتش 50كلمة يبقا انت شاذ❤";
+    const ANNOUNCEMENT_TEXT = "";
 
     // Logo: put logo.png next to this file. If it is missing, the embedded copy below is used.
     const BRAND_LOGO_SRC = 'logo.png';
@@ -2021,6 +2505,18 @@
       cardFlipped: false,
       mcqAnswered: false,
       fcAnswered: false,
+      typingAnswered: false,
+      typingReverse: false,
+      scanWords: [],
+      scanImage: '',
+
+      // Exam mode
+      exam: { count: 10, type: 'mixed', hints: false, tricks: false, timer: false, source: 'all' },
+      examItems: [],
+      examIdx: 0,
+      examAnswers: [],
+      examStartedAt: 0,
+      examTimerHandle: null,
 
       // Sentences Practice
       sentenceIdx: 0,
@@ -2315,6 +2811,12 @@
           state.records = Array.isArray(data.records) ? data.records : [];
           state.reminders = Array.isArray(data.reminders) ? data.reminders : [];
           state.notifPromptDismissed = Boolean(data.notifPromptDismissed);
+          if (data.exam && typeof data.exam === 'object') {
+            const base = { count: 10, type: 'mixed', hints: false, tricks: false, timer: false, source: 'all' };
+            Object.keys(base).forEach(function (k) {
+              if (data.exam[k] !== undefined) state.exam[k] = data.exam[k];
+            });
+          }
         }
         // "لاحقاً" lives in its own key too, so an older save can never bring the popup back.
         if (localStorage.getItem(PROMPT_KEY) === '1') {
@@ -2326,6 +2828,11 @@
       }
       state.records = dedupeRecords(state.records).map(normalizeRecord);
       state.reminders = dedupeReminders(state.reminders);
+      pruneFinishedReminders();
+      renderStreak();
+      hideDownloadHeroInApp();
+      setTimeout(() => { try { initHero3D(); } catch (err) {} }, 300);
+      setTimeout(checkStreakSaver, 4000);
     }
 
     function persistData() {
@@ -2334,12 +2841,14 @@
           userName: state.userName,
           records: state.records,
           reminders: state.reminders,
-          notifPromptDismissed: state.notifPromptDismissed
+          notifPromptDismissed: state.notifPromptDismissed,
+          exam: state.exam
         }));
       } catch (err) {
         console.error('Storage save error:', err);
       }
       refreshProgressMetrics();
+      renderStreak();
       renderRemindersSchedule();
       refreshDictionaryIfVisible();
       schedulePushSync();
@@ -2718,6 +3227,26 @@
       // One batch per session: the same session never schedules its reminders twice.
       if (state.reminders.some(r => r.sessionId === sid)) return false;
 
+      // Words that already finished the ladder (day -> 3 days -> week) are done being
+      // reminded, so a batch only carries the ones still on it.
+      const findRecord = item => {
+        const type = item.type || 'words';
+        const key = recordKey(type, item.en);
+        const wanted = String(item.en || '').trim().toLowerCase();
+        return state.records.find(r => r.id === key)
+            || state.records.find(r => (r.type || 'words') === type && String(r.en || '').trim().toLowerCase() === wanted);
+      };
+      const activeItems = items.filter(item => {
+        if (!item || !item.en) return false;
+        const rec = findRecord(item);
+        return !rec || recordStage(rec) < 3;
+      });
+      if (activeItems.length === 0) {
+        notify('الكلمات دي خلصت جدول المراجعة كله، فمش هفضل أفكرك بيها تاني.', 'success');
+        return false;
+      }
+      items = activeItems;
+
       // Only the milestones this session still needs, so a reviewed item continues the
       // ladder at its next step instead of starting again at day 1.
       const ladder = REMINDER_MILESTONES.filter(m => m.stage >= startStage);
@@ -2727,6 +3256,7 @@
       }
 
       const now = Date.now();
+      const firstWord = (items[0] && items[0].en) || '';
       const summaryLabel = items.length === 1
         ? items[0].en
         : `${items.length} عناصر (${items.slice(0, 2).map(i => i.en).join('، ')}${items.length > 2 ? '...' : ''})`;
@@ -2738,6 +3268,8 @@
           stage: milestone.stage,
           label: milestone.label,
           summary: summaryLabel,
+          firstWord,
+          count: items.length,
           kind,
           scheduledAt: now,
           dueAt: now + milestone.delayMs,
@@ -2758,15 +3290,23 @@
       return true;
     }
 
-    function dispatchReminderAlert(title, body) {
-      notify(`${title}: ${body}`, 'neutral');
+    function dispatchReminderAlert(rem) {
+      const firstWord = (rem && rem.firstWord) || (state.records[0] && state.records[0].en) || '';
+      const count = Number(rem && rem.count) || 0;
+      let body = firstWord ? `الكلمة الأولى: ${firstWord}` : 'افتح وراجع كلماتك';
+      if (count > 1) body += ` · و${count - 1} كلمة تانية`;
+
+      notify(`خش راجع كلماتك — ${body}`, 'neutral');
 
       if (currentPermission() === 'granted') {
         try {
-          new Notification(title, {
+          new Notification('خش راجع كلماتك', {
             body,
             dir: 'rtl',
-            lang: 'ar'
+            lang: 'ar',
+            icon: '/icons/icon-192.png',
+            badge: '/icons/icon-192.png',
+            tag: 'kn-vocab-due'
           });
         } catch (err) {
           console.error('Notification dispatch failed:', err);
@@ -2782,12 +3322,11 @@
         if (!rem.notified && now >= rem.dueAt) {
           rem.notified = true;
           changed = true;
-          dispatchReminderAlert(
-            `وقت المراجعة (${rem.label})`,
-            `راجع اللي حفظته: ${rem.summary}`
-          );
+          dispatchReminderAlert(rem);
         }
       });
+
+      if (pruneFinishedReminders()) changed = true;
 
       if (changed) {
         persistData();
@@ -2824,6 +3363,660 @@
       } catch {
         return '';
       }
+    }
+
+    // Consecutive days with at least one word practiced. Today counts if practiced;
+    // otherwise yesterday keeps the chain alive (a day not over yet shouldn't break it).
+    function computeStreakDays() {
+      const days = new Set();
+      (state.records || []).forEach(rec => {
+        const t = Number((rec && (rec.updatedAt || rec.reviewedAt)) || 0);
+        if (!t) return;
+        const d = new Date(t);
+        days.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+      });
+      const keyOf = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      const cur = new Date();
+      if (!days.has(keyOf(cur))) cur.setDate(cur.getDate() - 1);
+      let streak = 0;
+      while (days.has(keyOf(cur))) {
+        streak += 1;
+        cur.setDate(cur.getDate() - 1);
+      }
+      return streak;
+    }
+
+    let lastStreakShown = null;
+    function renderStreak() {
+      const el = document.getElementById('header-streak-days');
+      if (!el) return;
+      const days = computeStreakDays();
+      el.textContent = String(days);
+
+      const unit = document.getElementById('header-streak-unit');
+      if (unit) unit.textContent = days === 1 ? 'يوم' : 'أيام';
+
+      const chip = document.getElementById('header-streak');
+      if (chip && lastStreakShown !== null && days !== lastStreakShown) {
+        chip.classList.remove('streak-pop');
+        void chip.offsetWidth;
+        chip.classList.add('streak-pop');
+      }
+      lastStreakShown = days;
+    }
+
+    // Set this to the MediaFire (or any) link once the APK is uploaded.
+    const APK_DOWNLOAD_URL = 'https://www.mediafire.com/file/pubjg9p2jiypcto/KN-VOCAB-2.6.apk';
+
+    // ---------- 3D particle logo ----------
+    // Three.js is loaded only when the hero is actually visible, and never inside the
+    // Android app (no network there). Particles form the word "KN", drift, and explode
+    // on tap, then pull themselves back together.
+    let hero3d = null;
+
+    function loadThree() {
+      if (window.THREE) return Promise.resolve(window.THREE);
+      if (window.__threePromise) return window.__threePromise;
+      window.__threePromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+        sc.async = true;
+        sc.onload = () => (window.THREE ? resolve(window.THREE) : reject(new Error('no THREE')));
+        sc.onerror = () => reject(new Error('three load failed'));
+        document.head.appendChild(sc);
+      });
+      return window.__threePromise;
+    }
+
+    function sampleWordPoints(word, maxPoints) {
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.font = 'bold 190px "Arial Black", Arial, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(word, 320, 132);
+
+      const data = g.getImageData(0, 0, 640, 256).data;
+      const pts = [];
+      const step = 2;
+      for (let y = 0; y < 256; y += step) {
+        for (let x = 0; x < 640; x += step) {
+          if (data[(y * 640 + x) * 4 + 3] > 140) {
+            pts.push([(x - 320) / 16.5, -(y - 128) / 16.5, (Math.random() - 0.5) * 4]);
+          }
+        }
+      }
+      // Shuffle so a smaller sample still covers the whole word.
+      for (let i = pts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pts[i];
+        pts[i] = pts[j];
+        pts[j] = tmp;
+      }
+      return pts.slice(0, maxPoints);
+    }
+
+    function initHero3D() {
+      if (hero3d || window.KNVAndroid) return;
+      const canvas = document.getElementById('hero3d');
+      if (!canvas) return;
+
+      loadThree().then(THREE => {
+        const host = canvas.parentElement;
+        const w = host.clientWidth || 320;
+        const h = host.clientHeight || 190;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+        renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+        renderer.setSize(w, h, false);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 200);
+        camera.position.z = 20;
+
+        const targets = sampleWordPoints('KN', 1600);
+        const count = targets.length;
+        if (!count) return;
+
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const vel = new Float32Array(count * 3);
+        const home = new Float32Array(count * 3);
+        const seeds = new Float32Array(count);
+
+        const cA = new THREE.Color('#f0abfc');
+        const cB = new THREE.Color('#c026d3');
+        const cC = new THREE.Color('#22d3ee');
+
+        for (let i = 0; i < count; i++) {
+          const t = targets[i];
+          home[i * 3] = t[0];
+          home[i * 3 + 1] = t[1];
+          home[i * 3 + 2] = t[2];
+
+          // start scattered in a shell around the word
+          const r = 22 + Math.random() * 16;
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          positions[i * 3] = r * Math.sin(ph) * Math.cos(th);
+          positions[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+          positions[i * 3 + 2] = r * Math.cos(ph);
+
+          const mix = Math.random();
+          const col = mix < 0.55 ? cA.clone().lerp(cB, Math.random())
+                    : mix < 0.85 ? cB.clone().lerp(cC, Math.random() * 0.6)
+                    : cC.clone();
+          colors[i * 3] = col.r;
+          colors[i * 3 + 1] = col.g;
+          colors[i * 3 + 2] = col.b;
+          seeds[i] = Math.random() * Math.PI * 2;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.55,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.95,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          sizeAttenuation: true
+        });
+
+        const cloud = new THREE.Points(geo, mat);
+        scene.add(cloud);
+
+        let rotX = 0;
+        let rotY = 0;
+        let dragX = 0;
+        let dragY = 0;
+        let exploding = 0;
+        let running = true;
+        let raf = null;
+        const clock = new THREE.Clock();
+
+        function explode() {
+          if (exploding > 0) return;
+          exploding = 1;
+          for (let i = 0; i < count; i++) {
+            const x = positions[i * 3];
+            const y = positions[i * 3 + 1];
+            const z = positions[i * 3 + 2];
+            const len = Math.max(0.001, Math.hypot(x, y, z));
+            const power = 0.35 + Math.random() * 0.5;
+            vel[i * 3] += (x / len) * power;
+            vel[i * 3 + 1] += (y / len) * power;
+            vel[i * 3 + 2] += (z / len) * power;
+          }
+          setTimeout(() => { exploding = 0; }, 900);
+        }
+        const settle = () => {
+          const pos = geo.attributes.position.array;
+          for (let i = 0; i < count; i++) {
+            pos[i * 3] = home[i * 3];
+            pos[i * 3 + 1] = home[i * 3 + 1];
+            pos[i * 3 + 2] = home[i * 3 + 2];
+            vel[i * 3] = vel[i * 3 + 1] = vel[i * 3 + 2] = 0;
+          }
+          geo.attributes.position.needsUpdate = true;
+        };
+        hero3d = { explode, settle };
+
+        // touch / mouse drag rotates the cloud
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        const down = e => {
+          dragging = true;
+          const p = e.touches ? e.touches[0] : e;
+          lastX = p.clientX;
+          lastY = p.clientY;
+        };
+        const move = e => {
+          if (!dragging) return;
+          const p = e.touches ? e.touches[0] : e;
+          dragY += (p.clientX - lastX) * 0.006;
+          dragX += (p.clientY - lastY) * 0.006;
+          lastX = p.clientX;
+          lastY = p.clientY;
+          if (e.cancelable) e.preventDefault();
+        };
+        const up = () => { dragging = false; };
+        canvas.addEventListener('mousedown', down);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+        canvas.addEventListener('touchstart', down, { passive: true });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', up);
+        canvas.addEventListener('click', () => {
+          explode();
+          runLetterWar(document.getElementById('hero-war'));
+        });
+
+        function frame() {
+          if (!running) return;
+          const t = clock.getElapsedTime();
+          const pos = geo.attributes.position.array;
+
+          for (let i = 0; i < count; i++) {
+            const ix = i * 3;
+            const wobble = Math.sin(t * 1.6 + seeds[i]) * 0.22;
+            const tx = home[ix] + wobble;
+            const ty = home[ix + 1] + Math.cos(t * 1.3 + seeds[i]) * 0.22;
+            const tz = home[ix + 2];
+
+            if (exploding > 0) {
+              vel[ix] *= 0.94;
+              vel[ix + 1] *= 0.94;
+              vel[ix + 2] *= 0.94;
+            } else {
+              vel[ix] += (tx - pos[ix]) * 0.055;
+              vel[ix + 1] += (ty - pos[ix + 1]) * 0.055;
+              vel[ix + 2] += (tz - pos[ix + 2]) * 0.055;
+              vel[ix] *= 0.80;
+              vel[ix + 1] *= 0.80;
+              vel[ix + 2] *= 0.80;
+            }
+            pos[ix] += vel[ix];
+            pos[ix + 1] += vel[ix + 1];
+            pos[ix + 2] += vel[ix + 2];
+          }
+          geo.attributes.position.needsUpdate = true;
+
+          rotY += 0.0016;
+          cloud.rotation.y = rotY + dragY;
+          cloud.rotation.x = rotX + dragX;
+          renderer.render(scene, camera);
+          raf = requestAnimationFrame(frame);
+        }
+
+        const start = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
+        const stop = () => { running = false; if (raf) cancelAnimationFrame(raf); raf = null; };
+
+        // Only animate while the hero is on screen, so scrolling stays smooth.
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(entries => {
+            entries.forEach(en => (en.isIntersecting ? start() : stop()));
+          }, { threshold: 0.05 }).observe(host);
+        }
+        document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+        const fallback = document.getElementById('hero3d-fallback');
+        if (fallback) fallback.style.display = 'none';
+
+        raf = requestAnimationFrame(frame);
+      }).catch(err => {
+        console.warn('3D hero unavailable:', err);
+      });
+    }
+
+    let _burstRaf = null;
+    function runBurst(canvas, originX, originY) {
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const colors = ['#f0abfc', '#e879f9', '#c026d3', '#a855f7', '#7c3aed', '#22d3ee', '#fde047'];
+      const parts = [];
+      const total = 150;
+      for (let i = 0; i < total; i++) {
+        const angle = (Math.PI * 2 * i) / total + Math.random() * 0.6;
+        const speed = 4 + Math.random() * 11;
+        parts.push({
+          x: originX * dpr,
+          y: originY * dpr,
+          vx: Math.cos(angle) * speed * dpr,
+          vy: Math.sin(angle) * speed * dpr,
+          r: (1.6 + Math.random() * 3.2) * dpr,
+          c: colors[i % colors.length],
+          life: 1 + Math.random() * 0.4
+        });
+      }
+
+      const started = performance.now();
+      const step = now => {
+        const dt = Math.min(2.5, (now - started) / 16.7);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        parts.forEach(pt => {
+          if (pt.life <= 0) return;
+          pt.vy += 0.22 * dpr * dt;
+          pt.vx *= 0.982;
+          pt.vy *= 0.982;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= 0.013 * dt;
+          if (pt.life > 0) {
+            alive++;
+            ctx.globalAlpha = Math.max(0, pt.life);
+            ctx.fillStyle = pt.c;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (alive > 0 && now - started < 1800) {
+          _burstRaf = requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          _burstRaf = null;
+        }
+      };
+
+      if (_burstRaf) cancelAnimationFrame(_burstRaf);
+      _burstRaf = requestAnimationFrame(step);
+    }
+
+    // Tap the 3D logo and the alphabet goes to war: king K and king N, with arms, legs,
+    // swords and letters they hurl at each other. Runs once (~4s), then clears itself.
+    let _warRaf = null;
+    function runLetterWar(canvas) {
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const midY = H * 0.56;
+      const S = Math.min(W * 0.16, H * 0.42);
+
+      const fighters = [
+        { ch: 'K', color: '#f472b6', base: W * 0.27, dir: 1, offset: 0 },
+        { ch: 'N', color: '#22d3ee', base: W * 0.73, dir: -1, offset: 0 }
+      ];
+
+      const projectiles = [];
+      const sparks = [];
+      let nextThrow = 800;
+      const started = performance.now();
+
+      function spark(x, y, n, color) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = (0.8 + Math.random() * 2.6) * dpr;
+          sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+        }
+      }
+
+      function drawFighter(f, x, swing) {
+        ctx.save();
+        ctx.translate(x, midY);
+        ctx.lineCap = 'round';
+
+        // legs
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 2.6 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(-S * 0.14, S * 0.3);
+        ctx.lineTo(-S * 0.2, S * 0.54);
+        ctx.moveTo(S * 0.14, S * 0.3);
+        ctx.lineTo(S * 0.2, S * 0.54);
+        ctx.stroke();
+
+        // back arm
+        ctx.beginPath();
+        ctx.moveTo(-f.dir * S * 0.05, -S * 0.02);
+        ctx.lineTo(-f.dir * S * 0.4, S * 0.16);
+        ctx.stroke();
+
+        // body letter
+        ctx.font = `900 ${S}px "Arial Black", Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.ch, 0, 0);
+
+        // crown
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(-S * 0.3, -S * 0.4);
+        ctx.lineTo(-S * 0.3, -S * 0.6);
+        ctx.lineTo(-S * 0.12, -S * 0.48);
+        ctx.lineTo(0, -S * 0.66);
+        ctx.lineTo(S * 0.12, -S * 0.48);
+        ctx.lineTo(S * 0.3, -S * 0.6);
+        ctx.lineTo(S * 0.3, -S * 0.4);
+        ctx.closePath();
+        ctx.fill();
+
+        // eyes
+        const eyeY = -S * 0.15;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-S * 0.1, eyeY, S * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(S * 0.1, eyeY, S * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0b0713';
+        ctx.beginPath(); ctx.arc(-S * 0.1 + f.dir * S * 0.025, eyeY, S * 0.035, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(S * 0.1 + f.dir * S * 0.025, eyeY, S * 0.035, 0, Math.PI * 2); ctx.fill();
+
+        // sword arm
+        const handX = f.dir * S * 0.42;
+        const handY = -S * 0.02 + swing * S * 0.2;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 2.6 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(0, -S * 0.02);
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        const angle = (-1.15 + swing * 2.1) * f.dir;
+        const len = S * 1.1;
+        const tipX = handX + Math.cos(angle) * len * f.dir;
+        const tipY = handY + Math.sin(angle) * len;
+
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 3.4 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(handX - Math.cos(angle) * 7 * dpr * f.dir, handY - Math.sin(angle) * 7 * dpr);
+        ctx.lineTo(handX + Math.cos(angle) * 7 * dpr * f.dir, handY + Math.sin(angle) * 7 * dpr);
+        ctx.stroke();
+
+        ctx.restore();
+        return { x: x + tipX, y: midY + tipY };
+      }
+
+      function frame(now) {
+        const elapsed = now - started;
+        const fade = elapsed > 3100 ? Math.max(0, 1 - (elapsed - 3100) / 700) : 1;
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = fade;
+
+        const tips = [];
+        const swings = [];
+        fighters.forEach(f => {
+          const cycle = 1250;
+          const phase = ((elapsed + f.offset) % cycle) / cycle;
+          const advance = phase < 0.45 ? Math.min(1, phase / 0.28) : Math.max(0, 1 - (phase - 0.45) / 0.5);
+          const x = f.base - f.dir * advance * W * 0.1;
+          const swing = phase > 0.28 && phase < 0.58 ? Math.sin(((phase - 0.28) / 0.3) * Math.PI) : 0;
+          const tip = drawFighter(f, x, swing);
+          tips.push(tip);
+          swings.push(swing);
+          if (swing > 0.85 && Math.random() < 0.3) spark(tip.x, tip.y, 2, '#fde047');
+        });
+
+        // both blades swinging together = a clash in the middle
+        if (swings.length === 2 && swings[0] > 0.7 && swings[1] > 0.7) {
+          spark(W / 2, midY - S * 0.05, 4, '#fde047');
+          spark(W / 2, midY - S * 0.05, 2, '#ffffff');
+        }
+
+        // thrown letters
+        if (elapsed > nextThrow && elapsed < 2800) {
+          const fromRight = Math.random() < 0.5;
+          projectiles.push({
+            ch: 'ABCDEFGH'[Math.floor(Math.random() * 8)],
+            x: fromRight ? W * 0.76 : W * 0.24,
+            y: midY - S * 0.15,
+            vx: (fromRight ? -1 : 1) * (3.6 + Math.random() * 2) * dpr,
+            vy: -(1.8 + Math.random() * 1.2) * dpr,
+            color: fromRight ? '#f472b6' : '#22d3ee'
+          });
+          nextThrow = elapsed + 600 + Math.random() * 450;
+        }
+
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.17 * dpr;
+          ctx.font = `900 ${15 * dpr}px "Arial Black", Arial, sans-serif`;
+          ctx.fillStyle = p.color;
+          ctx.textAlign = 'center';
+          ctx.fillText(p.ch, p.x, p.y);
+          if (p.y > H * 0.92 || p.x < -20 || p.x > W + 20) {
+            spark(p.x, p.y, 3, p.color);
+            projectiles.splice(i, 1);
+          }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vy += 0.1 * dpr;
+          sp.life -= 0.045;
+          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, sp.life) * fade;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 1.7 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+
+        if (elapsed < 3800) {
+          _warRaf = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, W, H);
+          _warRaf = null;
+        }
+      }
+
+      if (_warRaf) cancelAnimationFrame(_warRaf);
+      _warRaf = requestAnimationFrame(frame);
+    }
+
+    function downloadApk(ev) {
+      const canvas = document.getElementById('download-burst');
+      if (canvas) {
+        const cr = canvas.getBoundingClientRect();
+        const br = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : cr;
+        runBurst(canvas, br.left + br.width / 2 - cr.left, br.top + br.height / 2 - cr.top);
+      }
+
+      if (!APK_DOWNLOAD_URL) {
+        notify('لينك التحميل لسه مش جاهز — قولي أول ما ترفعه.', 'neutral');
+        return;
+      }
+      // Open inside the tap itself: a delayed window.open gets blocked as a popup.
+      try {
+        const a = document.createElement('a');
+        a.href = APK_DOWNLOAD_URL;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (err) {
+        window.location.href = APK_DOWNLOAD_URL;
+      }
+    }
+
+    // Inside the app itself there is nothing to download.
+    function hideDownloadHeroInApp() {
+      if (!window.KNVAndroid) return;
+      const hero = document.getElementById('download-hero');
+      if (hero) hero.style.display = 'none';
+    }
+
+    function practicedToday() {
+      const now = new Date();
+      const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      return (state.records || []).some(rec => {
+        const t = Number((rec && (rec.updatedAt || rec.reviewedAt)) || 0);
+        if (!t) return false;
+        const d = new Date(t);
+        return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === key;
+      });
+    }
+
+    // End of day and nothing practiced yet: one nudge so the streak doesn't break.
+    const STREAK_SAVER_KEY = 'knv_streak_saver_day';
+    function checkStreakSaver() {
+      try {
+        if (practicedToday()) return;
+        const now = new Date();
+        if (now.getHours() < 21) return;
+        const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+        if (localStorage.getItem(STREAK_SAVER_KEY) === key) return;
+
+        const streak = computeStreakDays();
+        if (streak <= 0) return;
+
+        localStorage.setItem(STREAK_SAVER_KEY, key);
+        notify(`لسه محفظتش النهاردة — استريك ${streak} ${streak === 1 ? 'يوم' : 'أيام'} على وشك يتكسر. راجع ٥ كلمات وخلاص.`, 'error');
+      } catch (err) {
+        console.warn('Streak saver check failed:', err);
+      }
+    }
+    setInterval(checkStreakSaver, 5 * 60 * 1000);
+
+    function showStreakInfo() {
+      const n = computeStreakDays();
+      if (n <= 0) {
+        notify('لسه مفيش استريك. احفظ أو راجع كلمة واحدة النهاردة وابدأ السلسلة.', 'neutral');
+      } else {
+        notify(`استريك ${n} ${n === 1 ? 'يوم' : 'أيام'} متتالية. كمّل عشان ميتكسرش.`, 'success');
+      }
+    }
+
+    // Once a session's last milestone (the week) has fired, those words are done being
+    // reminded: the old batch leaves the list and only the new words keep reminding.
+    function pruneFinishedReminders() {
+      if (!Array.isArray(state.reminders) || state.reminders.length === 0) return false;
+
+      const bySession = new Map();
+      state.reminders.forEach(rem => {
+        const key = rem.sessionId || rem.id;
+        if (!bySession.has(key)) bySession.set(key, []);
+        bySession.get(key).push(rem);
+      });
+
+      const finished = new Set();
+      bySession.forEach((rows, key) => {
+        const lastStage = Math.max.apply(null, rows.map(r => Number(r.stage) || 0));
+        const lastRow = rows.find(r => (Number(r.stage) || 0) === lastStage);
+        if (lastRow && lastRow.notified) finished.add(key);
+      });
+
+      if (finished.size === 0) return false;
+      const before = state.reminders.length;
+      state.reminders = state.reminders.filter(rem => !finished.has(rem.sessionId || rem.id));
+      return state.reminders.length !== before;
     }
 
     function renderRemindersSchedule() {
@@ -2903,12 +4096,16 @@
         'entry',
         'words-selector',
         'words-practice',
+        'scan',
+        'exam-setup',
+        'exam',
         'sentences-practice',
         'review',
         'summary',
         'progress',
         'about',
-        'dictionary'
+        'dictionary',
+        'battle'
       ];
 
       allViews.forEach(id => {
@@ -2934,13 +4131,15 @@
         updateNotificationPermissionUI();
       } else if (viewId === 'dictionary') {
         renderDictionary();
+      } else if (viewId === 'battle') {
+        if (!battle.live) battleScreen('lobby');
       }
     }
 
     function updateNavActiveState(viewId) {
-      const activeSection = (viewId === 'progress' || viewId === 'about' || viewId === 'dictionary') ? viewId : 'home';
+      const activeSection = (viewId === 'progress' || viewId === 'about' || viewId === 'dictionary' || viewId === 'battle') ? viewId : 'home';
 
-      ['home', 'progress', 'dictionary', 'about'].forEach(tab => {
+      ['home', 'progress', 'dictionary', 'battle', 'about'].forEach(tab => {
         const dTab = document.getElementById(`nav-tab-${tab}`);
         const mTab = document.getElementById(`mob-tab-${tab}`);
 
@@ -3384,8 +4583,111 @@
       };
     }
 
+    // ---------------------------------------------------------------- pronunciation
+    // Real recorded audio for single words (US/UK) from a free dictionary API,
+    // cached on the device; sentences still go through the device voice.
+    const PRON_CACHE_KEY = 'kn_vocab_pron_cache_v1';
+    let _pronAudio = null;
+
+    function pronCacheRead() {
+      try { return JSON.parse(localStorage.getItem(PRON_CACHE_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    function pronCacheWrite(obj) {
+      try { localStorage.setItem(PRON_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    async function fetchWordAudio(word) {
+      const key = String(word || '').toLowerCase().trim();
+      if (!key) return null;
+      const cache = pronCacheRead();
+      if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key];
+      try {
+        const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(key));
+        if (!res.ok) { cache[key] = null; pronCacheWrite(cache); return null; }
+        const data = await res.json();
+        let us = '', uk = '';
+        (data || []).forEach(entry => (entry.phonetics || []).forEach(ph => {
+          const a = ph.audio || '';
+          if (!a) return;
+          if (/_us\.|[-_]us[-_]/i.test(a)) { if (!us) us = a; }
+          else if (/_uk\.|[-_]uk[-_]/i.test(a)) { if (!uk) uk = a; }
+        }));
+        const audio = us || uk || '';
+        cache[key] = audio || null;
+        pronCacheWrite(cache);
+        return audio || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function playWordAudio(word) {
+      const url = await fetchWordAudio(word);
+      if (!url) return false;
+      try {
+        if (_pronAudio) { try { _pronAudio.pause(); } catch (e) {} }
+        _pronAudio = new Audio(url);
+        await _pronAudio.play();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function speakText(text, btnEl = null) {
-      if (!text || !('speechSynthesis' in window)) return;
+      const raw = String(text == null ? '' : text).trim();
+      if (!raw) return;
+
+      // A single English word: try the recorded voice first, except in the Android app,
+      // where the built-in voice answers instantly and needs no network.
+      const isWord = /^[A-Za-z][A-Za-z'\-]{1,24}$/.test(raw);
+      if (isWord && !nativeSpeaker()) {
+        if (btnEl) btnEl.classList.add('is-speaking');
+        playWordAudio(raw).then(ok => {
+          if (!ok) {
+            if (btnEl) btnEl.classList.remove('is-speaking');
+            speakWithTTS(raw, btnEl);
+          } else if (btnEl) {
+            setTimeout(() => btnEl.classList.remove('is-speaking'), 900);
+          }
+        });
+        return;
+      }
+
+      speakWithTTS(raw, btnEl);
+    }
+
+    // Inside the Android app the WebView has no speechSynthesis at all, so the
+    // pronunciation goes through the app's own text-to-speech engine.
+    function nativeSpeaker() {
+      return (window.KNVAndroid && typeof window.KNVAndroid.speak === 'function')
+        ? window.KNVAndroid
+        : null;
+    }
+
+    function speakWithTTS(text, btnEl = null) {
+      if (!text) return;
+
+      const native = nativeSpeaker();
+      if (native) {
+        const clean = String(text).trim();
+        if (!clean) return;
+        try { native.speak(clean); } catch (err) { console.warn('Native speak failed:', err); }
+
+        const eqN = document.getElementById('global-eq');
+        if (eqN) eqN.classList.add('speaking-active');
+        if (btnEl) btnEl.classList.add('is-speaking');
+        // Roughly how long the phrase takes, so the glow stops on its own.
+        const ms = Math.min(12000, 600 + clean.length * 95);
+        setTimeout(() => {
+          if (eqN) eqN.classList.remove('speaking-active');
+          if (btnEl) btnEl.classList.remove('is-speaking');
+        }, ms);
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) return;
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
@@ -3767,22 +5069,21 @@
     }
 
     function syncWordSubModeUI() {
-      const btnFc = document.getElementById('btn-mode-fc');
-      const btnMcq = document.getElementById('btn-mode-mcq');
-      const panelFc = document.getElementById('panel-flashcards');
-      const panelMcq = document.getElementById('panel-mcq');
+      const modes = {
+        flashcards: [document.getElementById('btn-mode-fc'), document.getElementById('panel-flashcards')],
+        mcq: [document.getElementById('btn-mode-mcq'), document.getElementById('panel-mcq')],
+        typing: [document.getElementById('btn-mode-typing'), document.getElementById('panel-typing')]
+      };
 
-      if (state.wordSubMode === 'flashcards') {
-        btnFc.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
-        btnMcq.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
-        panelFc.classList.remove('hidden');
-        panelMcq.classList.add('hidden');
-      } else {
-        btnMcq.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
-        btnFc.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
-        panelMcq.classList.remove('hidden');
-        panelFc.classList.add('hidden');
-      }
+      Object.keys(modes).forEach(key => {
+        const [btn, panel] = modes[key];
+        if (!btn || !panel) return;
+        const active = state.wordSubMode === key;
+        btn.className = active
+          ? 'flex-1 px-2 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition text-[11px] sm:text-xs'
+          : 'flex-1 px-2 py-2 rounded-lg text-slate-400 transition text-[11px] sm:text-xs';
+        panel.classList.toggle('hidden', !active);
+      });
     }
 
     function renderCurrentWordCard() {
@@ -3820,13 +5121,16 @@
         const backSub = document.getElementById('fc-back-sub');
         if (backSub) backSub.textContent = item.en;
         renderWordExtras(item);
+      } else if (state.wordSubMode === 'typing') {
+        renderTypingCard(item);
       } else {
         state.mcqAnswered = false;
         document.getElementById('mcq-question-word').textContent = item.en;
         renderMcqChoices(item);
       }
 
-      speakText(item.en);
+      // Never speak the word in typing mode: the English word is the answer there.
+      if (state.wordSubMode !== 'typing') speakText(item.en);
     }
 
     // Example sentences and the memory trick only show once the card is flipped,
@@ -3875,19 +5179,223 @@
       if (item) speakText(item.en, btnEl);
     }
 
+    // ==================== TYPING MODE + HARDER DRILLS ====================
+
+    // Loose normalisation so a small typo or a missing haraka still counts.
+    function normalizeTyped(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function editDistance(a, b) {
+      const s1 = String(a || ''), s2 = String(b || '');
+      if (s1 === s2) return 0;
+      if (!s1.length) return s2.length;
+      if (!s2.length) return s1.length;
+      let prev = new Array(s2.length + 1);
+      let cur = new Array(s2.length + 1);
+      for (let j = 0; j <= s2.length; j++) prev[j] = j;
+      for (let i = 1; i <= s1.length; i++) {
+        cur[0] = i;
+        for (let j = 1; j <= s2.length; j++) {
+          const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        }
+        const tmp = prev; prev = cur; cur = tmp;
+      }
+      return prev[s2.length];
+    }
+
+    function typedMatchesOne(input, expected) {
+      const a = normalizeTyped(input);
+      const b = normalizeTyped(expected);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      // "throw away" accepts "throw" alone only when the target is a single word.
+      const tolerance = b.length <= 3 ? 0 : b.length <= 7 ? 1 : 2;
+      if (editDistance(a, b) <= tolerance) return true;
+      // A meaning like "يرمي / يتخلص من": accept any one of its parts.
+      return b.split(/\s*[\/،,]\s*|\s{2,}/).map(normalizeTyped).filter(Boolean).includes(a);
+    }
+
+    function typedMatches(input, item) {
+      if (!item) return false;
+      const targets = state.typingReverse ? itemMeanings(item) : [item.en];
+      return targets.some(t => typedMatchesOne(input, t));
+    }
+
+    function renderTypingCard(item) {
+      state.typingAnswered = false;
+      const prompt = document.getElementById('typing-prompt');
+      const hint = document.getElementById('typing-hint');
+      const label = document.getElementById('typing-label');
+      const input = document.getElementById('typing-input');
+      const banner = document.getElementById('typing-banner');
+
+      if (banner) { banner.classList.add('hidden'); banner.textContent = ''; }
+      document.getElementById('btn-typing-check')?.classList.remove('hidden');
+      document.getElementById('btn-typing-retry')?.classList.add('hidden');
+      document.getElementById('btn-typing-next')?.classList.add('hidden');
+
+      if (label) label.textContent = state.typingReverse ? 'اكتب المعنى بالعربي' : 'اكتب الكلمة بالإنجليزي';
+
+      if (prompt) {
+        prompt.textContent = state.typingReverse ? item.en : item.ar;
+        prompt.className = state.typingReverse
+          ? 'font-en text-2xl sm:text-3xl font-extrabold text-purple-200 text-center mb-2 leading-snug'
+          : 'arabic-text text-2xl sm:text-3xl font-extrabold text-white text-center mb-2 leading-snug';
+      }
+
+      if (hint) {
+        const target = state.typingReverse ? (itemMeanings(item)[0] || '') : (item.en || '');
+        const letters = target.replace(/\s/g, '').length;
+        hint.textContent = `${letters} حرف${state.typingReverse ? '' : ' — من غير مسافات'}${target.split(/\s+/).length > 1 && !state.typingReverse ? ' (أكتر من كلمة)' : ''}`;
+      }
+
+      if (input) {
+        input.value = '';
+        input.dir = state.typingReverse ? 'rtl' : 'ltr';
+        input.placeholder = state.typingReverse ? 'اكتب المعنى...' : 'type here...';
+        setTimeout(() => { try { input.focus(); } catch (e) {} }, 80);
+      }
+    }
+
+    function submitTypedAnswer() {
+      const item = state.sessionItems[state.wordIdx];
+      if (!item || state.typingAnswered) return;
+
+      const input = document.getElementById('typing-input');
+      const value = input ? input.value : '';
+      if (!normalizeTyped(value)) { notify('اكتب إجابتك الأول', 'error'); return; }
+
+      state.typingAnswered = true;
+      const banner = document.getElementById('typing-banner');
+      const ok = typedMatches(value, item);
+
+      item.known = ok;
+      saveRecord(item, ok);
+      if (!ok) requeueIfMissed(item);
+
+      document.getElementById('btn-typing-check')?.classList.add('hidden');
+      document.getElementById('btn-typing-next')?.classList.remove('hidden');
+
+      if (ok) {
+        playCorrectSound();
+        spawnPurpleConfetti();
+        if (banner) {
+          banner.className = 'mt-4 rounded-xl p-3 text-center text-sm font-bold border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 anim-pop';
+          banner.textContent = 'تمام! هي كده.';
+        }
+      } else {
+        playWrongSound();
+        if (banner) {
+          banner.className = 'mt-4 rounded-xl p-3 text-center text-sm font-bold border border-rose-500/40 bg-rose-950/50 text-rose-200 anim-shake';
+          banner.innerHTML = `<span class="block text-[11px] text-rose-300/80 mb-1">الصح:</span><span class="font-en text-base text-white">${escapeHtml(state.typingReverse ? (itemMeanings(item)[0] || '') : item.en)}</span>`;
+        }
+        document.getElementById('btn-typing-retry')?.classList.remove('hidden');
+      }
+    }
+
+    function retryTyping() {
+      const item = state.sessionItems[state.wordIdx];
+      if (!item) return;
+      state.typingAnswered = false;
+      item.known = null;
+      playTapSound();
+      const banner = document.getElementById('typing-banner');
+      if (banner) banner.classList.add('hidden');
+      document.getElementById('btn-typing-retry')?.classList.add('hidden');
+      document.getElementById('btn-typing-next')?.classList.add('hidden');
+      document.getElementById('btn-typing-check')?.classList.remove('hidden');
+      const input = document.getElementById('typing-input');
+      if (input) { input.value = ''; try { input.focus(); } catch (e) {} }
+    }
+
+    function nextTyping() {
+      state.typingAnswered = false;
+      state.wordIdx++;
+      renderCurrentWordCard();
+    }
+
+    function toggleTypingDirection() {
+      state.typingReverse = !state.typingReverse;
+      playTapSound();
+      const item = state.sessionItems[state.wordIdx];
+      if (item) renderTypingCard(item);
+    }
+
+    // Arabic letter pairs: similar meanings (same root, close wording) score higher.
+    function meaningBigrams(text) {
+      const t = normalizeTyped(text).replace(/\s+/g, '');
+      const set = new Set();
+      for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+      return set;
+    }
+
+    function meaningSimilarity(a, b) {
+      const A = meaningBigrams(a), B = meaningBigrams(b);
+      if (!A.size || !B.size) return 0;
+      let shared = 0;
+      A.forEach(g => { if (B.has(g)) shared++; });
+      const jaccard = shared / (A.size + B.size - shared);
+      const longer = Math.max(normalizeTyped(a).length, normalizeTyped(b).length, 1);
+      const lenGap = Math.abs(normalizeTyped(a).length - normalizeTyped(b).length) / longer;
+      return jaccard - lenGap * 0.25;
+    }
+
+    // Hard multiple choice: the wrong options are the CLOSEST meanings in his own
+    // words first, so guessing "the obvious one" no longer works.
+    function pickHardDistractors(correctItem, count) {
+      const pool = [...new Set([
+        ...state.sessionItems.map(i => i.ar),
+        ...state.records.map(r => r.ar),
+        ...ARABIC_DISTRACTORS
+      ])].filter(t => t && normalizeTyped(t) !== normalizeTyped(correctItem.ar));
+
+      const scored = pool.map(text => ({ text, score: meaningSimilarity(correctItem.ar, text) }));
+      scored.sort((a, b) => b.score - a.score);
+
+      const close = scored.slice(0, Math.max(count * 3, 9)).map(x => x.text);
+      shuffle(close);
+      return close.slice(0, count);
+    }
+
+    // Two words that do NOT belong in the sentence: he must leave them unused.
+    function pickSentenceDistractors(tokens, isEnglishStage, count) {
+      const used = new Set(tokens.map(normalizeTyped));
+      const pool = [];
+      const push = (text) => {
+        String(text || '').split(/\s+/).forEach(raw => {
+          const word = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+          if (word.length < 2) return;
+          const norm = normalizeTyped(word);
+          if (!norm || used.has(norm) || pool.some(w => normalizeTyped(w) === norm)) return;
+          if (isEnglishStage ? !/[A-Za-z]/.test(word) : !/[\u0600-\u06FF]/.test(word)) return;
+          pool.push(word);
+        });
+      };
+
+      state.sessionItems.forEach(i => { push(isEnglishStage ? i.en : i.ar); });
+      if (pool.length < count) {
+        state.records.forEach(r => { push(isEnglishStage ? r.en : r.ar); });
+      }
+
+      shuffle(pool);
+      return pool.slice(0, count);
+    }
+
     function renderMcqChoices(correctItem) {
       const container = document.getElementById('mcq-choices-list');
       container.innerHTML = '';
 
-      const otherAr = [
-        ...state.sessionItems.filter(i => i.ar !== correctItem.ar).map(i => i.ar),
-        ...state.records.filter(r => r.ar !== correctItem.ar).map(r => r.ar),
-        ...ARABIC_DISTRACTORS.filter(d => d !== correctItem.ar)
-      ];
-
-      const uniqueDistractors = [...new Set(otherAr)];
-      shuffle(uniqueDistractors);
-      const options = shuffle([correctItem.ar, ...uniqueDistractors.slice(0, 3)]);
+      const options = shuffle([correctItem.ar, ...pickHardDistractors(correctItem, 3)]);
 
       options.forEach(optionText => {
         const btn = document.createElement('button');
@@ -3930,6 +5438,7 @@
 
       item.known = isKnown;
       saveRecord(item, isKnown);
+      requeueIfMissed(item);
 
       if (!silent) {
         if (isKnown) {
@@ -4040,11 +5549,15 @@
       const targetSentence = isEnglishStage ? item.en : item.ar;
       const tokens = targetSentence.split(/\s+/).filter(Boolean);
 
+      // Extra words that are NOT part of the sentence make the ordering harder:
+      // he has to leave them out instead of just filling every slot.
+      const extraTokens = pickSentenceDistractors(tokens, isEnglishStage, 2);
+
       state.selectedPills = [];
-      state.bankPills = shuffle(tokens.map((word, idx) => ({
-        uid: `${idx}_${word}`,
-        word
-      })));
+      state.bankPills = shuffle([
+        ...tokens.map((word, idx) => ({ uid: `t${idx}_${word}`, word })),
+        ...extraTokens.map((word, idx) => ({ uid: `x${idx}_${word}`, word }))
+      ]);
 
       document.getElementById('sentence-result-banner').classList.add('hidden');
       document.getElementById('btn-verify-sentence').classList.remove('hidden');
@@ -4176,10 +5689,15 @@
     function savedReviewItems() {
       const saved = state.records.filter(r => r && r.en && r.ar);
       const byOldest = (a, b) => (a.updatedAt || 0) - (b.updatedAt || 0);
-      const needsReview = saved.filter(r => !r.mastered).sort(byOldest);
-      const mastered = saved.filter(r => r.mastered).sort(byOldest);
 
-      return [...needsReview, ...mastered].map(r => ({
+      // Smart review: words he keeps getting wrong come first, then unmastered ones,
+      // then the earliest ladder step; within the same weight the oldest goes first.
+      const weakness = r => (Number(r.mistakes || 0) * 10)
+        + (r.mastered ? 0 : 5)
+        + (3 - recordStage(r));
+      const ordered = [...saved].sort((a, b) => weakness(b) - weakness(a) || byOldest(a, b));
+
+      return ordered.map(r => ({
         id: r.id,
         en: r.en,
         ar: r.ar,
@@ -4233,7 +5751,7 @@
       if (state.reviewFinalized) return;
       state.reviewFinalized = true;
 
-      const answered = state.reviewItems.filter(i => i && i.known !== null);
+      const answered = state.reviewItems.filter(i => i && i.known !== null && !i._retry);
       if (answered.length === 0) return;
 
       if (!state.reviewSessionId) {
@@ -4248,23 +5766,22 @@
     }
 
     function syncReviewModeUI() {
-      const btnFc = document.getElementById('btn-review-fc');
-      const btnSent = document.getElementById('btn-review-sent');
-      const panelFc = document.getElementById('review-panel-flashcards');
-      const panelSent = document.getElementById('review-panel-sentences');
-      if (!btnFc || !btnSent || !panelFc || !panelSent) return;
+      const modes = {
+        flashcards: [document.getElementById('btn-review-fc'), document.getElementById('review-panel-flashcards')],
+        sentences: [document.getElementById('btn-review-sent'), document.getElementById('review-panel-sentences')],
+        typing: [document.getElementById('btn-review-typing'), document.getElementById('review-panel-typing')]
+      };
+      if (!modes.flashcards[1] || !modes.sentences[1]) return;
 
-      if (state.reviewMode === 'flashcards') {
-        btnFc.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
-        btnSent.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
-        panelFc.classList.remove('hidden');
-        panelSent.classList.add('hidden');
-      } else {
-        btnSent.className = 'flex-1 px-3 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition';
-        btnFc.className = 'flex-1 px-3 py-2 rounded-lg text-slate-400 transition';
-        panelSent.classList.remove('hidden');
-        panelFc.classList.add('hidden');
-      }
+      Object.keys(modes).forEach(key => {
+        const [btn, panel] = modes[key];
+        if (!btn || !panel) return;
+        const active = state.reviewMode === key;
+        btn.className = active
+          ? 'flex-1 px-2 py-2 rounded-lg bg-purple-600 text-white shadow-xs transition text-[11px] sm:text-xs'
+          : 'flex-1 px-2 py-2 rounded-lg text-slate-400 transition text-[11px] sm:text-xs';
+        panel.classList.toggle('hidden', !active);
+      });
     }
 
     // Switching the exercise keeps the same item, so his place is never lost.
@@ -4309,6 +5826,7 @@
         if (fill) fill.style.width = '100%';
         if (fcPanel) fcPanel.classList.add('hidden');
         if (sentPanel) sentPanel.classList.add('hidden');
+        document.getElementById('review-panel-typing')?.classList.add('hidden');
         if (donePanel) donePanel.classList.remove('hidden');
         if (typeBadge) typeBadge.classList.add('hidden');
         finalizeReviewSession();
@@ -4331,9 +5849,113 @@
 
       if (state.reviewMode === 'flashcards') {
         renderReviewFlashcard(item);
+      } else if (state.reviewMode === 'typing') {
+        renderReviewTyping(item);
       } else {
         renderReviewSentence(item);
       }
+    }
+
+    function renderReviewTyping(item) {
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+
+      const prompt = document.getElementById('review-typing-prompt');
+      const hint = document.getElementById('review-typing-hint');
+      const label = document.getElementById('review-typing-label');
+      const input = document.getElementById('review-typing-input');
+      const banner = document.getElementById('review-typing-banner');
+
+      if (banner) { banner.classList.add('hidden'); banner.textContent = ''; }
+      document.getElementById('btn-review-typing-check')?.classList.remove('hidden');
+      document.getElementById('btn-review-typing-retry')?.classList.add('hidden');
+      document.getElementById('btn-review-typing-next')?.classList.add('hidden');
+
+      if (label) label.textContent = state.typingReverse ? 'اكتب المعنى بالعربي' : 'اكتب الكلمة بالإنجليزي';
+
+      if (prompt) {
+        prompt.textContent = state.typingReverse ? item.en : item.ar;
+        prompt.className = state.typingReverse
+          ? 'font-en text-2xl sm:text-3xl font-extrabold text-purple-200 text-center mb-2 leading-snug'
+          : 'arabic-text text-2xl sm:text-3xl font-extrabold text-white text-center mb-2 leading-snug';
+      }
+
+      if (hint) {
+        const target = state.typingReverse ? (itemMeanings(item)[0] || '') : (item.en || '');
+        hint.textContent = `${target.replace(/\s/g, '').length} حرف`;
+      }
+
+      if (input) {
+        input.value = '';
+        input.dir = state.typingReverse ? 'rtl' : 'ltr';
+        input.placeholder = state.typingReverse ? 'اكتب المعنى...' : 'type here...';
+        setTimeout(() => { try { input.focus(); } catch (e) {} }, 80);
+      }
+    }
+
+    function submitReviewTyped() {
+      const item = state.reviewItems[state.reviewIdx];
+      if (!item || state.reviewAnswered) return;
+
+      const input = document.getElementById('review-typing-input');
+      const value = input ? input.value : '';
+      if (!normalizeTyped(value)) { notify('اكتب إجابتك الأول', 'error'); return; }
+
+      state.reviewAnswered = true;
+      const ok = typedMatches(value, item);
+      state.reviewKnown = ok;
+      item.known = ok;
+      saveRecord(item, ok);
+
+      const banner = document.getElementById('review-typing-banner');
+      document.getElementById('btn-review-typing-check')?.classList.add('hidden');
+      document.getElementById('btn-review-typing-next')?.classList.remove('hidden');
+
+      if (ok) {
+        playCorrectSound();
+        spawnPurpleConfetti();
+        if (banner) {
+          banner.className = 'mt-4 rounded-xl p-3 text-center text-sm font-bold border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 anim-pop';
+          banner.textContent = 'تمام! هي كده.';
+        }
+      } else {
+        playWrongSound();
+        if (banner) {
+          banner.className = 'mt-4 rounded-xl p-3 text-center text-sm font-bold border border-rose-500/40 bg-rose-950/50 text-rose-200 anim-shake';
+          banner.innerHTML = `<span class="block text-[11px] text-rose-300/80 mb-1">الصح:</span><span class="font-en text-base text-white">${escapeHtml(state.typingReverse ? (itemMeanings(item)[0] || '') : item.en)}</span>`;
+        }
+        document.getElementById('btn-review-typing-retry')?.classList.remove('hidden');
+      }
+
+      const fill = document.getElementById('review-progress-fill');
+      if (fill) fill.style.width = `${reviewProgressWidth()}%`;
+    }
+
+    function retryReviewTyping() {
+      const item = state.reviewItems[state.reviewIdx];
+      if (!item) return;
+      state.reviewAnswered = false;
+      state.reviewKnown = null;
+      item.known = null;
+      playTapSound();
+      const banner = document.getElementById('review-typing-banner');
+      if (banner) banner.classList.add('hidden');
+      document.getElementById('btn-review-typing-retry')?.classList.add('hidden');
+      document.getElementById('btn-review-typing-next')?.classList.add('hidden');
+      document.getElementById('btn-review-typing-check')?.classList.remove('hidden');
+      const input = document.getElementById('review-typing-input');
+      if (input) { input.value = ''; try { input.focus(); } catch (e) {} }
+    }
+
+    function nextReviewTyped() {
+      nextReviewItem();
+    }
+
+    function toggleReviewTypingDirection() {
+      state.typingReverse = !state.typingReverse;
+      playTapSound();
+      const item = state.reviewItems[state.reviewIdx];
+      if (item) renderReviewTyping(item);
     }
 
     function renderReviewFlashcard(item) {
@@ -4411,6 +6033,26 @@
     function speakReviewItem(btnEl) {
       const item = state.reviewItems[state.reviewIdx];
       if (item) speakText(item.en, btnEl);
+    }
+
+    // A word he missed comes back once more in the same session, at the end.
+    function requeueIfMissed(item) {
+      try {
+        if (!item || item.known !== false || item._requeued) return;
+        item._requeued = true;
+        state.reviewItems.push({
+          id: item.id,
+          en: item.en,
+          ar: item.ar,
+          meanings: item.meanings,
+          sentences: item.sentences,
+          hint: item.hint,
+          type: item.type,
+          known: null,
+          _requeued: true,
+          _retry: true
+        });
+      } catch (e) {}
     }
 
     function answerReviewFlashcard(isKnown, event = null) {
@@ -4675,6 +6317,7 @@
 
       item.known = !state.reviewItemFailed;
       saveRecord(item, item.known);
+      requeueIfMissed(item);
       state.reviewIdx++;
       state.reviewStage = 'en';
       state.reviewSentIdx = 0;
@@ -4697,6 +6340,8 @@
 
       if (state.reviewMode === 'flashcards') {
         renderReviewFlashcard(item);
+      } else if (state.reviewMode === 'typing') {
+        renderReviewTyping(item);
       } else {
         renderReviewSentence(item);
       }
@@ -4874,6 +6519,10 @@
         exampleAr: cleanText(item.exampleAr != null && item.exampleAr !== '' ? item.exampleAr : (existing && existing.exampleAr)),
         type: item.type,
         mastered: Boolean(mastered),
+        // How often he got it wrong: smart review puts the weakest words first.
+        mistakes: existing
+          ? Number(existing.mistakes || 0) + (mastered ? 0 : 1)
+          : (mastered ? 0 : 1),
         // The ladder step belongs to the session (planSessionStages), not to a single
         // answer, so retrying an item inside the same session cannot advance it twice.
         stage: existing ? recordStage(existing) : 0,
@@ -5019,11 +6668,404 @@
       });
     }
 
+    // ==================== LIVE WORD BATTLE ====================
+    // Two players, same word, fastest correct answer wins. No server of our own: both
+    // browsers meet on a public MQTT broker over WebSocket, in a room named by a code.
+    const BATTLE_BROKER = 'wss://broker.hivemq.com:8884/mqtt';
+    const BATTLE_TOPIC = 'knv/battle/';
+    const BATTLE_ROUNDS = 8;
+    const BATTLE_ANSWER_MS = 9000;
+
+    const battle = {
+      net: null,
+      room: '',
+      role: '',
+      questions: [],
+      idx: -1,
+      hostScore: 0,
+      guestScore: 0,
+      answered: false,
+      hostAnswer: null,
+      guestAnswer: null,
+      timer: null,
+      live: false
+    };
+
+    function loadMqtt() {
+      if (window.mqtt) return Promise.resolve(window.mqtt);
+      if (window.__mqttPromise) return window.__mqttPromise;
+      window.__mqttPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://unpkg.com/mqtt@5.3.5/dist/mqtt.min.js';
+        sc.async = true;
+        sc.onload = () => (window.mqtt ? resolve(window.mqtt) : reject(new Error('mqtt missing')));
+        sc.onerror = () => reject(new Error('mqtt load failed'));
+        document.head.appendChild(sc);
+      });
+      return window.__mqttPromise;
+    }
+
+    function battleScreen(which) {
+      ['lobby', 'wait', 'game', 'result'].forEach(name => {
+        const el = document.getElementById(`battle-${name}`);
+        if (el) el.classList.toggle('hidden', name !== which);
+      });
+    }
+
+    function battleError(message) {
+      const el = document.getElementById('battle-error');
+      if (!el) return;
+      el.textContent = message || '';
+      el.classList.toggle('hidden', !message);
+    }
+
+    function battleRoomCode() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      return code;
+    }
+
+    function buildBattleQuestions(count) {
+      const pool = (state.records || []).filter(r => r && r.en && r.ar && String(r.ar).trim().length > 0);
+      if (pool.length < 4) return null;
+
+      const picks = pool.slice().sort(() => Math.random() - 0.5);
+      const total = Math.min(count, picks.length);
+      const questions = [];
+
+      for (let i = 0; i < total; i++) {
+        const rec = picks[i];
+        const others = pool.filter(r => r.ar !== rec.ar).sort(() => Math.random() - 0.5).slice(0, 3);
+        const choices = [rec.ar].concat(others.map(o => o.ar)).sort(() => Math.random() - 0.5);
+        questions.push({ en: rec.en, choices, ok: choices.indexOf(rec.ar) });
+      }
+      return questions;
+    }
+
+    async function battleConnect(room, onMessage) {
+      const mqtt = await loadMqtt();
+      const topic = BATTLE_TOPIC + room;
+      const client = mqtt.connect(BATTLE_BROKER, {
+        clientId: 'knv_' + Math.random().toString(16).slice(2, 10),
+        clean: true,
+        connectTimeout: 9000,
+        reconnectPeriod: 0
+      });
+
+      return new Promise((resolve, reject) => {
+        const fail = setTimeout(() => reject(new Error('timeout')), 10000);
+        client.on('connect', () => {
+          client.subscribe(topic, err => {
+            clearTimeout(fail);
+            if (err) return reject(err);
+            resolve({
+              client,
+              send: obj => {
+                try { client.publish(topic, JSON.stringify(obj)); } catch (e) {}
+              },
+              close: () => { try { client.end(true); } catch (e) {} }
+            });
+          });
+        });
+        client.on('error', err => { clearTimeout(fail); reject(err); });
+        client.on('message', (t, payload) => {
+          try { onMessage(JSON.parse(payload.toString())); } catch (e) {}
+        });
+      });
+    }
+
+    async function battleCreate() {
+      battleLeave(true);
+      if (window.KNVAndroid) {
+        battleError('حرب الكلمات شغالة على الموقع بس.');
+        return;
+      }
+      battleError('');
+
+      const questions = buildBattleQuestions(BATTLE_ROUNDS);
+      if (!questions) {
+        battleError('محتاج ٤ كلمات على الأقل محفوظة عندك عشان تعمل حرب.');
+        return;
+      }
+
+      battle.role = 'host';
+      battle.questions = questions;
+      battle.room = battleRoomCode();
+
+      battleScreen('wait');
+      const codeEl = document.getElementById('battle-code-show');
+      if (codeEl) codeEl.textContent = battle.room;
+
+      try {
+        battle.net = await battleConnect(battle.room, battleOnMessage);
+        battle.live = true;
+      } catch (err) {
+        battleError('مش قادر أوصل بالشبكة. جرّب تاني.');
+        battleScreen('lobby');
+      }
+    }
+
+    async function battleJoin() {
+      const input = document.getElementById('battle-code-input');
+      const code = (input && input.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+      if (code.length < 4) {
+        battleError('اكتب كود الغرفة صح.');
+        return;
+      }
+      battleLeave(true);
+      if (window.KNVAndroid) {
+        battleError('حرب الكلمات شغالة على الموقع بس.');
+        return;
+      }
+      battleError('');
+
+      battle.role = 'guest';
+      battle.room = code;
+
+      battleScreen('wait');
+      const codeEl = document.getElementById('battle-code-show');
+      if (codeEl) codeEl.textContent = code;
+      const waitText = document.getElementById('battle-wait-text');
+      if (waitText) waitText.textContent = 'بندور على الغرفة…';
+
+      try {
+        battle.net = await battleConnect(code, battleOnMessage);
+        battle.live = true;
+        battle.net.send({ t: 'join' });
+        if (waitText) waitText.textContent = 'مستنيين صاحب الغرفة يبدأ…';
+      } catch (err) {
+        battleError('مش قادر أوصل بالشبكة. جرّب تاني.');
+        battleScreen('lobby');
+      }
+    }
+
+    function battleLeave(silent) {
+      if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
+      if (battle.net) { try { battle.net.close(); } catch (e) {} }
+      battle.net = null;
+      battle.live = false;
+      battle.answered = false;
+      battle.hostAnswer = null;
+      battle.guestAnswer = null;
+      battle.idx = -1;
+      battle.hostScore = 0;
+      battle.guestScore = 0;
+      if (!silent) battleScreen('lobby');
+    }
+
+    function battleOnMessage(msg) {
+      if (!msg || !msg.t) return;
+
+      if (msg.t === 'join' && battle.role === 'host') {
+        battle.net.send({ t: 'start', qs: battle.questions });
+        battleBegin();
+        return;
+      }
+
+      if (msg.t === 'start' && battle.role === 'guest') {
+        battle.questions = Array.isArray(msg.qs) ? msg.qs : [];
+        battleBegin();
+        return;
+      }
+
+      if (msg.t === 'q') {
+        battleRenderQuestion(msg.i);
+        return;
+      }
+
+      if (msg.t === 'ans' && battle.role === 'host') {
+        const q = battle.questions[msg.i];
+        if (!q || battle.guestAnswer) return;
+        battle.guestAnswer = { idx: msg.idx, ok: msg.idx === q.ok, at: Date.now() };
+        if (battle.hostAnswer) battleResolve();
+        else if (battle.guestAnswer.ok) battleResolve();
+        return;
+      }
+
+      if (msg.t === 'res') {
+        battleApplyResult(msg);
+        return;
+      }
+
+      if (msg.t === 'end') {
+        battleFinish();
+      }
+    }
+
+    function battleBegin() {
+      battle.hostScore = 0;
+      battle.guestScore = 0;
+      battle.idx = -1;
+      battleScreen('game');
+      battleUpdateScores();
+      if (battle.role === 'host') battleNextRound();
+    }
+
+    function battleUpdateScores() {
+      const me = document.getElementById('battle-score-me');
+      const them = document.getElementById('battle-score-them');
+      const mine = battle.role === 'host' ? battle.hostScore : battle.guestScore;
+      const theirs = battle.role === 'host' ? battle.guestScore : battle.hostScore;
+      if (me) me.textContent = String(mine);
+      if (them) them.textContent = String(theirs);
+    }
+
+    function battleNextRound() {
+      battle.idx += 1;
+      if (battle.idx >= battle.questions.length) {
+        battle.net.send({ t: 'end' });
+        battleFinish();
+        return;
+      }
+      battle.net.send({ t: 'q', i: battle.idx });
+      battleRenderQuestion(battle.idx);
+    }
+
+    function battleRenderQuestion(i) {
+      const q = battle.questions[i];
+      if (!q) return;
+
+      battle.idx = i;
+      battle.answered = false;
+      battle.hostAnswer = null;
+      battle.guestAnswer = null;
+
+      const wordEl = document.getElementById('battle-word');
+      if (wordEl) wordEl.textContent = q.en;
+
+      const roundEl = document.getElementById('battle-round');
+      if (roundEl) roundEl.textContent = `سؤال ${i + 1} / ${battle.questions.length}`;
+
+      const bar = document.getElementById('battle-progress');
+      if (bar) bar.style.width = `${((i) / battle.questions.length) * 100}%`;
+
+      const fb = document.getElementById('battle-feedback');
+      if (fb) { fb.textContent = ''; fb.className = 'mt-4 text-sm font-black h-5'; }
+
+      const box = document.getElementById('battle-choices');
+      if (!box) return;
+      box.innerHTML = '';
+      q.choices.forEach((choice, k) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.k = String(k);
+        btn.className = 'battle-choice px-3 py-3.5 rounded-xl bg-[#131020] border border-purple-500/25 text-sm font-bold text-slate-100 transition hover:border-purple-400';
+        btn.textContent = choice;
+        btn.onclick = () => battleAnswer(k);
+        box.appendChild(btn);
+      });
+
+      if (battle.timer) clearTimeout(battle.timer);
+      if (battle.role === 'host') {
+        battle.timer = setTimeout(() => battleResolve(), BATTLE_ANSWER_MS);
+      }
+    }
+
+    function battleAnswer(k) {
+      if (battle.answered) return;
+      battle.answered = true;
+
+      const q = battle.questions[battle.idx];
+      if (!q) return;
+
+      const box = document.getElementById('battle-choices');
+      if (box) {
+        Array.prototype.forEach.call(box.children, (btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.ok) btn.classList.add('border-emerald-400', 'bg-emerald-950/40');
+          if (idx === k && idx !== q.ok) btn.classList.add('border-rose-500', 'bg-rose-950/40');
+        });
+      }
+
+      if (battle.role === 'host') {
+        battle.hostAnswer = { idx: k, ok: k === q.ok, at: Date.now() };
+        if (battle.guestAnswer) battleResolve();
+      } else {
+        battle.net.send({ t: 'ans', i: battle.idx, idx: k });
+        const fb = document.getElementById('battle-feedback');
+        if (fb) {
+          fb.textContent = k === q.ok ? 'صح! مستنيين الخصم…' : 'غلط — مستنيين الخصم…';
+          fb.className = `mt-4 text-sm font-black h-5 ${k === q.ok ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+      }
+    }
+
+    function battleResolve() {
+      if (battle.role !== 'host') return;
+      if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
+
+      const q = battle.questions[battle.idx];
+      if (!q) return;
+
+      const h = battle.hostAnswer;
+      const g = battle.guestAnswer;
+      let winner = 'none';
+
+      if (h && h.ok && g && g.ok) winner = h.at <= g.at ? 'host' : 'guest';
+      else if (h && h.ok) winner = 'host';
+      else if (g && g.ok) winner = 'guest';
+
+      if (winner === 'host') battle.hostScore += 1;
+      if (winner === 'guest') battle.guestScore += 1;
+
+      battle.net.send({ t: 'res', i: battle.idx, winner, correct: q.ok });
+      battleApplyResult({ i: battle.idx, winner, correct: q.ok, fromHost: true });
+    }
+
+    function battleApplyResult(msg) {
+      // The host already counted this round when it resolved it; the guest counts here.
+      if (battle.role === 'guest') {
+        if (msg.winner === 'host') battle.hostScore += 1;
+        if (msg.winner === 'guest') battle.guestScore += 1;
+      }
+      battleUpdateScores();
+
+      const mineWon = (battle.role === 'host' && msg.winner === 'host') || (battle.role === 'guest' && msg.winner === 'guest');
+      const fb = document.getElementById('battle-feedback');
+      if (fb) {
+        if (mineWon) { fb.textContent = 'نقطة ليك! ⚡'; fb.className = 'mt-4 text-sm font-black h-5 text-emerald-400'; }
+        else if (msg.winner === 'none') { fb.textContent = 'محدش جابها 😅'; fb.className = 'mt-4 text-sm font-black h-5 text-slate-400'; }
+        else { fb.textContent = 'الخصم سبقك'; fb.className = 'mt-4 text-sm font-black h-5 text-rose-400'; }
+      }
+
+      const box = document.getElementById('battle-choices');
+      if (box && typeof msg.correct === 'number') {
+        Array.prototype.forEach.call(box.children, (btn, idx) => {
+          btn.disabled = true;
+          if (idx === msg.correct) btn.classList.add('border-emerald-400', 'bg-emerald-950/40');
+        });
+      }
+
+      if (battle.role === 'host') {
+        battle.timer = setTimeout(() => battleNextRound(), 1500);
+      }
+    }
+
+    function battleFinish() {
+      if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
+      battleScreen('result');
+
+      const mine = battle.role === 'host' ? battle.hostScore : battle.guestScore;
+      const theirs = battle.role === 'host' ? battle.guestScore : battle.hostScore;
+
+      const title = document.getElementById('battle-result-title');
+      if (title) {
+        if (mine > theirs) title.textContent = 'كسبت! 🏆';
+        else if (mine < theirs) title.textContent = 'خسرت 😤';
+        else title.textContent = 'تعادل 🤝';
+      }
+      const score = document.getElementById('battle-result-score');
+      if (score) score.textContent = `انت ${mine} — ${theirs} الخصم`;
+    }
+
     // ==================== DICTIONARY (القاموس) ====================
     // A plain dictionary of everything saved: alphabetical, searchable, readable in full,
     // with pronunciation and optional AI help (a Gemini key the user saves himself).
     const GEMINI_KEY_STORAGE = 'kn_vocab_gemini_key';
-    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    // Older models (2.5-flash, 2.0-flash, 1.5-flash) now answer 404 for new keys,
+    // so the list starts with the ones a fresh AI Studio key can actually use.
+    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
     const AI_KEY_LINK_LINE = 'محتاجة مفتاح جوجل اختياري، وتقدر تجيبه مجانًا من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline hover:text-white">aistudio.google.com/apikey</a>.';
     const FREE_TRANSLATE_NOTE = 'دي ترجمة عادية مجانية من غير أي مفتاح، وبتشتغل في الاتجاهين. لو حطيت المفتاح الاختياري هتجيلك بالعامية المصرية، والمفتاح بتجيبه من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline hover:text-white">aistudio.google.com/apikey</a>.';
     const KEY_TRANSLATE_NOTE = 'بيستخدم مفتاح جوجل المحفوظ عندك، ولو حصلت مشكلة بيرجع للترجمة المجانية.';
@@ -5544,6 +7586,628 @@
       if (code === 'EMPTY') return 'جوجل ردت فاضي';
       if (code === 'HTTP') return err.status ? `جوجل ردت بخطأ ${err.status}` : 'جوجل ردت بخطأ';
       return 'مفيش اتصال بجوجل';
+    }
+
+    // ==================== EXAM MODE ====================
+    function examPillClass(active) {
+      return active
+        ? 'exam-pill flex-1 py-2 rounded-xl border text-sm font-bold transition bg-purple-600 text-white border-purple-400'
+        : 'exam-pill flex-1 py-2 rounded-xl border text-sm font-bold transition bg-[#131020] text-slate-300 border-purple-500/25';
+    }
+
+    function renderExamSetup() {
+      const cfg = state.exam;
+      document.querySelectorAll('[data-exam-count]').forEach(btn => {
+        btn.className = examPillClass(Number(btn.dataset.examCount) === cfg.count)
+          .replace('text-sm', 'text-sm');
+      });
+      document.querySelectorAll('[data-exam-type]').forEach(btn => {
+        btn.className = examPillClass(btn.dataset.examType === cfg.type).replace('text-sm', 'text-[11px]');
+      });
+      document.querySelectorAll('[data-exam-source]').forEach(btn => {
+        btn.className = examPillClass(btn.dataset.examSource === cfg.source).replace('text-sm', 'text-[11px]');
+      });
+
+      const paint = (id, on) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = on ? 'مفتوح' : 'مقفول';
+        el.className = on
+          ? 'text-xs font-bold px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-950/50 text-emerald-200'
+          : 'text-xs font-bold px-3 py-1 rounded-lg border border-rose-500/40 bg-rose-950/50 text-rose-200';
+      };
+      paint('exam-opt-hints', cfg.hints);
+      paint('exam-opt-tricks', cfg.tricks);
+      paint('exam-opt-timer', cfg.timer);
+    }
+
+    function openExamSetup() {
+      playTapSound();
+      if (!state.records.length) {
+        notify('لسه مفيش كلمات محفوظة عندك', 'error');
+        return;
+      }
+      showView('exam-setup');
+      renderExamSetup();
+    }
+
+    function setExamOpt(key, value) {
+      state.exam[key] = value;
+      persistData();
+      playTapSound();
+      renderExamSetup();
+    }
+
+    function toggleExamOpt(key) {
+      state.exam[key] = !state.exam[key];
+      persistData();
+      playTapSound();
+      renderExamSetup();
+    }
+
+    function examPool() {
+      const saved = state.records.filter(r => r && r.en && r.ar);
+      if (state.exam.source === 'weak') {
+        const weakness = r => (Number(r.mistakes || 0) * 10) + (r.mastered ? 0 : 5) + (3 - recordStage(r));
+        return [...saved].sort((a, b) => weakness(b) - weakness(a));
+      }
+      return shuffle([...saved]);
+    }
+
+    function startExam() {
+      const pool = examPool();
+      if (!pool.length) { notify('لسه مفيش كلمات محفوظة', 'error'); return; }
+
+      const count = Math.min(state.exam.count, pool.length);
+      state.examItems = pool.slice(0, count).map((rec, idx) => {
+        const type = state.exam.type === 'mixed' ? (idx % 2 === 0 ? 'typing' : 'mcq') : state.exam.type;
+        return { rec, type, answer: null, ok: null };
+      });
+      state.examIdx = 0;
+      state.examAnswers = [];
+      state.examStartedAt = Date.now();
+
+      if (state.exam.timer) {
+        const el = document.getElementById('exam-timer');
+        if (el) el.classList.remove('hidden');
+        if (state.examTimerHandle) clearInterval(state.examTimerHandle);
+        state.examTimerHandle = setInterval(() => {
+          const el2 = document.getElementById('exam-timer');
+          if (!el2) return;
+          const secs = Math.floor((Date.now() - state.examStartedAt) / 1000);
+          el2.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+        }, 1000);
+      } else {
+        document.getElementById('exam-timer')?.classList.add('hidden');
+      }
+
+      showView('exam');
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const item = state.examItems[state.examIdx];
+      document.getElementById('exam-result-wrap')?.classList.add('hidden');
+      document.getElementById('exam-question-wrap')?.classList.remove('hidden');
+      document.getElementById('exam-next-bar')?.classList.remove('hidden');
+
+      if (!item) { renderExamResult(); return; }
+
+      const total = state.examItems.length;
+      const counter = document.getElementById('exam-counter');
+      if (counter) counter.textContent = `${state.examIdx + 1} / ${total}`;
+      const fill = document.getElementById('exam-progress-fill');
+      if (fill) fill.style.width = `${(state.examIdx / total) * 100}%`;
+
+      const rec = item.rec;
+      const label = document.getElementById('exam-question-label');
+      const prompt = document.getElementById('exam-prompt');
+      const hintEl = document.getElementById('exam-hint');
+      const trickEl = document.getElementById('exam-trick');
+      const typingWrap = document.getElementById('exam-typing-wrap');
+      const mcqWrap = document.getElementById('exam-mcq-wrap');
+      const input = document.getElementById('exam-input');
+
+      const askingEnglish = item.type === 'typing';
+
+      if (label) label.textContent = askingEnglish ? 'اكتب الكلمة بالإنجليزي' : 'اختار الترجمة الصح';
+      if (prompt) {
+        prompt.textContent = rec.ar || '—';
+        prompt.className = 'arabic-text text-2xl sm:text-3xl font-extrabold text-white text-center mb-3 leading-snug';
+      }
+
+      // Hints and memory tricks only appear when he turned them on in the settings.
+      const hintText = state.exam.hints ? cleanText(rec.hint || '') : '';
+      if (hintEl) {
+        hintEl.classList.toggle('hidden', !hintText);
+        hintEl.textContent = hintText;
+      }
+      const trickText = state.exam.tricks ? cleanText(rec.note || rec.exampleAr || '') : '';
+      if (trickEl) {
+        trickEl.classList.toggle('hidden', !trickText);
+        trickEl.textContent = trickText;
+      }
+
+      if (item.type === 'typing') {
+        typingWrap?.classList.remove('hidden');
+        mcqWrap?.classList.add('hidden');
+        if (input) {
+          input.value = '';
+          setTimeout(() => { try { input.focus(); } catch (e) {} }, 80);
+        }
+      } else {
+        typingWrap?.classList.add('hidden');
+        mcqWrap?.classList.remove('hidden');
+        renderExamChoices(item, mcqWrap);
+      }
+
+      const nextBtn = document.getElementById('exam-next-btn');
+      if (nextBtn) nextBtn.textContent = state.examIdx === state.examItems.length - 1 ? 'خلّص الامتحان' : 'التالي';
+    }
+
+    function renderExamChoices(item, container) {
+      if (!container) return;
+      container.innerHTML = '';
+      const correct = item.rec.ar;
+      const options = shuffle([correct, ...pickHardDistractors(item.rec, 3)]);
+
+      options.forEach(optionText => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'arabic-text w-full p-4 rounded-xl bg-[#131020] hover:bg-purple-950/60 border border-purple-500/25 text-sm font-bold text-white text-right transition';
+        btn.textContent = optionText;
+        btn.onclick = () => {
+          if (item.answer !== null) return;
+          item.answer = optionText;
+          item.ok = optionText === correct;
+          Array.from(container.children).forEach(child => {
+            child.classList.remove('bg-[#131020]');
+            if (child.textContent === optionText) {
+              child.className = 'arabic-text w-full p-4 rounded-xl border text-sm font-bold text-white text-right transition ' +
+                (item.ok ? 'bg-emerald-950/50 border-emerald-500/50' : 'bg-rose-950/50 border-rose-500/50');
+            }
+          });
+          playTapSound();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function nextExamQuestion() {
+      const item = state.examItems[state.examIdx];
+      if (!item) { renderExamResult(); return; }
+
+      if (item.type === 'typing') {
+        const input = document.getElementById('exam-input');
+        const value = input ? input.value : '';
+        item.answer = value;
+        item.ok = typedMatches(value, item.rec);
+      }
+
+      if (item.answer === null || item.answer === undefined || item.answer === '') {
+        // Skipped: counts as wrong, but do not block him from moving on.
+        item.ok = item.ok === true;
+      }
+
+      state.examAnswers.push({ rec: item.rec, type: item.type, answer: item.answer, ok: item.ok === true });
+      state.examIdx++;
+      playTapSound();
+      renderExamQuestion();
+    }
+
+    function finishExamEarly() {
+      if (!state.examItems.length) { goHome(); return; }
+      state.examIdx = state.examItems.length;
+      renderExamResult();
+    }
+
+    function renderExamResult() {
+      if (state.examTimerHandle) { clearInterval(state.examTimerHandle); state.examTimerHandle = null; }
+
+      document.getElementById('exam-question-wrap')?.classList.add('hidden');
+      document.getElementById('exam-next-bar')?.classList.add('hidden');
+      document.getElementById('exam-result-wrap')?.classList.remove('hidden');
+
+      const answers = state.examAnswers;
+      const right = answers.filter(a => a.ok).length;
+      const total = answers.length || 1;
+      const pct = Math.round((right / total) * 100);
+
+      const score = document.getElementById('exam-score');
+      if (score) score.textContent = `${pct}%`;
+      const line = document.getElementById('exam-score-line');
+      if (line) {
+        line.textContent = `${right} صح من ${answers.length}` + (state.exam.timer
+          ? ` — في ${document.getElementById('exam-timer')?.textContent || ''}`
+          : '');
+      }
+      const fill = document.getElementById('exam-progress-fill');
+      if (fill) fill.style.width = '100%';
+
+      const wrongWrap = document.getElementById('exam-wrong-list');
+      if (!wrongWrap) return;
+      wrongWrap.innerHTML = '';
+      const wrong = answers.filter(a => !a.ok);
+      if (!wrong.length) {
+        wrongWrap.innerHTML = '<p class="text-center text-sm font-bold text-emerald-300 py-3">كلهم صح. تمام!</p>';
+        playFinishSound();
+        return;
+      }
+
+      const title = document.createElement('p');
+      title.className = 'text-xs font-bold text-rose-300 mb-1';
+      title.textContent = `اللي غلطت فيه (${wrong.length}):`;
+      wrongWrap.appendChild(title);
+
+      wrong.forEach(a => {
+        const row = document.createElement('div');
+        row.className = 'rounded-xl bg-[#15121F] border border-rose-500/30 p-3 flex items-center justify-between gap-2';
+        row.innerHTML = `<span class="font-en text-sm font-bold text-white">${escapeHtml(a.rec.en)}</span>
+          <span class="arabic-text text-xs text-slate-300">${escapeHtml(a.rec.ar || '')}</span>`;
+        wrongWrap.appendChild(row);
+      });
+
+      playWrongSound();
+    }
+
+    // ---------- SCAN A PAGE: photo -> word/meaning pairs ----------
+    const SCAN_PROMPT = [
+      'اقرأ الصورة (صفحة كتاب مدرسي) واستخرج كل الكلمات الإنجليزية ومعانيها العربية اللي جنبها.',
+      'الشروط:',
+      '- رجّع JSON بس، من غير أي كلام قبله أو بعده.',
+      '- الشكل بالظبط: {"words":[{"en":"الكلمة بالإنجليزي","ar":"المعنى بالعربي"}]}',
+      '- سيب en زي ما هي في الصفحة، من غير شرح ولا نوع الكلمة.',
+      '- لو الكلمة مالها معنى عربي واضح في الصفحة، سيب ar فاضية "".',
+      '- متخترعش معاني مش مكتوبة في الصفحة.',
+      '- تجاهل العناوين والفقرات الطويلة والتمارين، عايز قايمة الكلمات بس.'
+    ].join('\n');
+
+    function openScanPicker() {
+      const input = document.getElementById('scan-file-input');
+      if (!input) return;
+      playTapSound();
+      input.value = '';
+      input.click();
+    }
+
+    function closeScanView() {
+      playTapSound();
+      showView('home');
+    }
+
+    // Big phone photos blow past the request size, so shrink to ~1400px JPEG.
+    function downscaleImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('READ'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('IMAGE'));
+          img.onload = () => {
+            const maxSide = 1400;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] || '', mime: 'image/jpeg' });
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiVision(prompt, base64, mime, maxTokens) {
+      const key = geminiKey();
+      if (!key) throw Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' });
+
+      let lastError = null;
+      let notFoundCount = 0;
+      for (let i = 0; i < GEMINI_MODELS.length; i += 1) {
+        const model = GEMINI_MODELS[i];
+        let res;
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mime || 'image/jpeg', data: base64 } }
+              ] }],
+              generationConfig: { temperature: 0.1, maxOutputTokens: maxTokens || 2048 }
+            })
+          });
+        } catch (err) {
+          throw geminiError('FAILED', 'NETWORK');
+        }
+
+        if (res.ok) {
+          let data = null;
+          try { data = await res.json(); } catch (err) { data = null; }
+          const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+          const text = parts.map(part => (part && part.text ? part.text : '')).join('').trim();
+          if (text) return text;
+          lastError = geminiError('EMPTY', 'EMPTY');
+          continue;
+        }
+
+        let detail = '';
+        try { const body = await res.json(); detail = (body && body.error && body.error.message) || ''; } catch (err) { detail = ''; }
+
+        if (/api key not valid|api_key_invalid|invalid api key|API key expired|API_KEY_EXPIRED/i.test(detail)) throw geminiError('BAD_KEY', 'BAD_KEY', res.status, detail);
+        if (res.status === 403 || /referer|referrer|API restrictions|restricted|PERMISSION_DENIED|SERVICE_DISABLED/i.test(detail)) throw geminiError('RESTRICTED', 'RESTRICTED', res.status, detail);
+        if (res.status === 429) throw geminiError('RATE', 'RATE', res.status, detail);
+        if (res.status === 404) { notFoundCount += 1; lastError = geminiError('HTTP', detail || 'NOT_FOUND', res.status, detail); continue; }
+        throw geminiError('HTTP', detail || ('HTTP ' + res.status), res.status, detail);
+      }
+      if (notFoundCount === GEMINI_MODELS.length) throw geminiError('MODELS', 'MODELS', 404, lastError && lastError.detail);
+      throw lastError || geminiError('FAILED', 'FAILED');
+    }
+
+    async function onScanFileChosen(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!hasGeminiKey() && !(window.KNVAndroid && window.KNVAndroid.ocrPage)) {
+        notify('محتاج تحط مفتاح جوجل الأول من إعدادات الذكاء', 'error');
+        openAiSettings();
+        return;
+      }
+
+      state.scanWords = [];
+      showView('scan');
+      renderScanRows();
+
+      const summary = document.getElementById('scan-summary');
+      const sub = document.getElementById('scan-sub');
+      const thumb = document.getElementById('scan-thumb');
+      if (summary) summary.textContent = 'بقرأ الصفحة...';
+      if (sub) sub.textContent = 'استنى شوية، بستخرج الكلمات.';
+      document.getElementById('btn-scan-save')?.classList.add('opacity-40', 'pointer-events-none');
+
+      try {
+        const shrunk = await downscaleImageFile(file);
+        state.scanImage = shrunk.dataUrl;
+        if (thumb) { thumb.src = shrunk.dataUrl; thumb.classList.remove('hidden'); }
+
+        // No Google key: read the page on the phone itself. Works offline,
+        // needs nothing from him, and the review screen fixes what it gets wrong.
+        if (!hasGeminiKey() && window.KNVAndroid && window.KNVAndroid.ocrPage) {
+          if (summary) summary.textContent = 'بقرأ الصفحة على الموبايل...';
+          if (sub) sub.textContent = 'من غير نت ومن غير مفتاح. استنى شوية.';
+          window.KNVAndroid.ocrPage(shrunk.base64);
+          return;
+        }
+
+        const raw = await callGeminiVision(SCAN_PROMPT, shrunk.base64, shrunk.mime, 2048);
+        let parsed = null;
+        try { parsed = parseGeminiJson(raw); } catch (err) { parsed = null; }
+        const words = parsed && Array.isArray(parsed.words) ? parsed.words : [];
+
+        state.scanWords = words
+          .map(w => ({ en: cleanText(w && w.en), ar: cleanText(w && w.ar) }))
+          .filter(w => w.en && /[A-Za-z]/.test(w.en));
+
+        if (!state.scanWords.length) {
+          if (summary) summary.textContent = 'مقدرتش أطلع كلمات من الصورة';
+          if (sub) sub.textContent = 'جرّب صورة أوضح، أو ضيف الكلمات يدوي.';
+          return;
+        }
+
+        renderScanRows();
+        const missing = state.scanWords.filter(w => !w.ar).length;
+        if (summary) summary.textContent = `${state.scanWords.length} كلمة اتقروا`;
+        if (sub) sub.textContent = missing
+          ? `${missing} كلمة محتاجة معنى — كمّلها أو احفظ الباقي.`
+          : 'راجعهم وبعدين احفظ.';
+      } catch (err) {
+        const reason = aiShortReason(err);
+        if (summary) summary.textContent = 'القراءة وقفت';
+        if (sub) sub.textContent = reason;
+        notify(aiErrorMessage(err), 'error');
+      } finally {
+        document.getElementById('btn-scan-save')?.classList.remove('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    function renderScanRows() {
+      const wrap = document.getElementById('scan-rows');
+      const counter = document.getElementById('scan-counter');
+      if (!wrap) return;
+      if (counter) counter.textContent = state.scanWords.length ? `${state.scanWords.length} كلمة` : '';
+
+      wrap.innerHTML = '';
+      state.scanWords.forEach((word, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rounded-xl bg-[#15121F] border ' + (word.ar ? 'border-purple-500/25' : 'border-amber-500/45');
+        row.innerHTML = `
+          <div class="flex items-center gap-2 p-2">
+            <input class="scan-en font-en flex-1 min-w-0 bg-transparent text-sm font-bold text-white px-2 py-1.5 rounded-lg outline-none focus:bg-[#0B0A12]" dir="ltr" value="${escapeHtml(word.en)}" placeholder="english">
+            <input class="scan-ar arabic-text flex-1 min-w-0 bg-transparent text-sm text-slate-200 px-2 py-1.5 rounded-lg outline-none focus:bg-[#0B0A12]" dir="rtl" value="${escapeHtml(word.ar)}" placeholder="المعنى">
+            <button type="button" class="w-7 h-7 shrink-0 rounded-lg bg-[#221B33] text-rose-300 text-xs font-bold">✕</button>
+          </div>`;
+        const [enInput, arInput] = row.querySelectorAll('input');
+        enInput.oninput = () => { state.scanWords[idx].en = enInput.value; };
+        arInput.oninput = () => { state.scanWords[idx].ar = arInput.value; };
+        row.querySelector('button').onclick = () => {
+          state.scanWords.splice(idx, 1);
+          renderScanRows();
+        };
+        wrap.appendChild(row);
+      });
+    }
+
+    function addScanRow() {
+      playTapSound();
+      state.scanWords.push({ en: '', ar: '' });
+      renderScanRows();
+      const inputs = document.querySelectorAll('#scan-rows .scan-en');
+      const last = inputs[inputs.length - 1];
+      if (last) last.focus();
+    }
+
+    // ---------- turning raw OCR text into word/meaning pairs ----------
+    function splitOcrRuns(line) {
+      const latin = (String(line).match(/[A-Za-z][A-Za-z'’\-]*(?:\s+[A-Za-z][A-Za-z'’\-]*)*/g) || [])
+        .join(' ').replace(/\s+/g, ' ').trim();
+      const arabic = (String(line).match(/[\u0600-\u06FF][\u0600-\u06FF\s\u064B-\u0652\u0670]*/g) || [])
+        .join(' ').replace(/\s+/g, ' ').trim();
+      return { latin, arabic };
+    }
+
+    // Two columns on the same visual row: group lines whose heights overlap,
+    // then match the English line with the Arabic line beside it.
+    function pairsFromOcrLines(lines) {
+      const rows = [];
+      const sorted = lines.slice().sort((a, b) => a.y - b.y);
+
+      sorted.forEach(line => {
+        const mid = (line.y + line.b) / 2;
+        const row = rows.find(r => mid >= r.y && mid <= r.b);
+        if (row) {
+          row.items.push(line);
+          row.y = Math.min(row.y, line.y);
+          row.b = Math.max(row.b, line.b);
+        } else {
+          rows.push({ y: line.y, b: line.b, items: [line] });
+        }
+      });
+
+      const out = [];
+      rows.forEach(row => {
+        row.items.sort((a, b) => a.x - b.x);
+        const latins = [];
+        const arabics = [];
+        row.items.forEach(item => {
+          const runs = splitOcrRuns(item.t);
+          if (runs.latin && runs.arabic) {
+            out.push({ en: runs.latin, ar: runs.arabic });
+          } else if (runs.latin) {
+            latins.push(runs.latin);
+          } else if (runs.arabic) {
+            arabics.push(runs.arabic);
+          }
+        });
+        for (let i = 0; i < latins.length; i++) {
+          out.push({ en: latins[i], ar: arabics[i] || '' });
+        }
+      });
+
+      const seen = new Set();
+      return out.filter(pair => {
+        if (!pair.en || !/[A-Za-z]/.test(pair.en)) return false;
+        if (pair.en.split(/\s+/).length > 6) return false;
+        const key = normalizeTyped(pair.en);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    // His book pages put the English word and its Arabic meaning on one line,
+    // so a line that has both is a pair; a Latin-only line waits for the Arabic
+    // line under it.
+    function pairsFromOcrText(text) {
+      const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      let pending = null;
+
+      lines.forEach(line => {
+        const runs = splitOcrRuns(line);
+        const en = runs.latin;
+        const ar = runs.arabic;
+        const enWordCount = en ? en.split(/\s+/).length : 0;
+
+        if (en && ar && en.length <= 60 && enWordCount <= 6) {
+          out.push({ en, ar });
+          pending = null;
+          return;
+        }
+        if (en && !ar && enWordCount <= 6) {
+          pending = { en, ar: '' };
+          return;
+        }
+        if (!en && ar && pending) {
+          pending.ar = ar;
+          out.push(pending);
+          pending = null;
+        }
+      });
+      if (pending && pending.en) out.push(pending);
+
+      const seen = new Set();
+      return out.filter(pair => {
+        if (!pair.en || !/[A-Za-z]/.test(pair.en)) return false;
+        const key = normalizeTyped(pair.en);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    // The phone's own reader calls this when it is done.
+    window.onOcrResult = function (json) {
+      const summary = document.getElementById('scan-summary');
+      const sub = document.getElementById('scan-sub');
+      let res = null;
+      try { res = JSON.parse(json); } catch (err) { res = null; }
+
+      if (!res || !res.ok) {
+        const code = res && res.error ? String(res.error) : 'FAIL';
+        const detail = res && res.ara != null ? ` (${res.error}: ara=${res.ara}, eng=${res.eng})` : ` (${code})`;
+        if (summary) summary.textContent = 'القراءة وقفت';
+        if (sub) sub.textContent = `جرّب صورة أوضح، أو ضيف الكلمات يدوي.${detail}`;
+        notify(`مقدرتش أقرأ الصورة: ${code}`, 'error');
+        return;
+      }
+
+      const pairs = (res.lines && res.lines.length)
+        ? pairsFromOcrLines(res.lines)
+        : pairsFromOcrText(res.text);
+      if (!pairs.length) {
+        if (summary) summary.textContent = 'مقدرتش أطلع كلمات من الصورة';
+        if (sub) sub.textContent = 'جرّب صورة أوضح وإضاءة أحسن، أو ضيف الكلمات يدوي.';
+        return;
+      }
+
+      state.scanWords = pairs;
+      renderScanRows();
+      const missing = pairs.filter(w => !w.ar).length;
+      if (summary) summary.textContent = `${pairs.length} كلمة اتقروا`;
+      if (sub) sub.textContent = missing
+        ? `${missing} كلمة محتاجة معنى — كمّلها أو احفظ الباقي.`
+        : 'راجعهم وبعدين احفظ.';
+    };
+
+    function saveScannedWords() {
+      const usable = state.scanWords.filter(w => cleanText(w.en));
+      if (!usable.length) { notify('مفيش كلمات تحفظها', 'error'); return; }
+
+      usable.forEach(word => {
+        const item = {
+          en: cleanText(word.en),
+          ar: cleanText(word.ar),
+          meanings: [],
+          sentences: [],
+          hint: '',
+          type: 'words',
+          known: true
+        };
+        saveRecord(item, true);
+      });
+
+      playCorrectSound();
+      spawnPurpleConfetti();
+      notify(`اتحفظت ${usable.length} كلمة`, 'success');
+      state.scanWords = [];
+      state.scanImage = '';
+      showView('home');
+      syncUserUI();
     }
 
     async function callGemini(prompt, maxTokens) {
