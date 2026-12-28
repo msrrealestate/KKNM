@@ -2222,6 +2222,22 @@
           نفس الكلمة تظهرلك انت وصاحبك في نفس اللحظة — اللي يجاوب الأول ياخد النقطة.
         </p>
 
+        <p class="text-xs font-semibold text-purple-300/80 mb-2">هتحارب بإيه؟</p>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="battle-src-saved" onclick="battleSetSource('saved')" class="battle-src px-3 py-2.5 rounded-xl text-xs font-bold border transition">كلماتي المحفوظة</button>
+          <button id="battle-src-custom" onclick="battleSetSource('custom')" class="battle-src px-3 py-2.5 rounded-xl text-xs font-bold border transition">كلمات أكتبها بنفسي</button>
+        </div>
+
+        <div id="battle-custom-box" class="hidden mb-4">
+          <div class="flex gap-2 mb-2">
+            <input id="battle-word-en" type="text" placeholder="English" autocomplete="off" class="mini-input flex-1 font-en" />
+            <input id="battle-word-ar" type="text" placeholder="المعنى" autocomplete="off" class="mini-input flex-1" />
+            <button onclick="battleAddCustomWord()" class="shrink-0 px-3 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-lg font-black transition">+</button>
+          </div>
+          <div id="battle-custom-list" class="space-y-1 mb-1"></div>
+          <p class="text-[11px] text-slate-500">محتاج ٤ كلمات على الأقل. الكلمات دي بتتحفظ عندك للمرة الجاية.</p>
+        </div>
+
         <button onclick="battleCreate()" class="download-btn w-full py-3.5 rounded-xl font-black text-base text-white mb-3">اعمل غرفة</button>
 
         <div class="flex items-center gap-2 my-4">
@@ -2264,6 +2280,7 @@
             <div class="w-24 h-1 rounded-full bg-purple-950/80 mt-1 overflow-hidden">
               <div id="battle-progress" class="h-full bg-gradient-to-r from-fuchsia-400 to-cyan-400" style="width:0%"></div>
             </div>
+            <p id="battle-timer" class="text-sm font-black text-cyan-300 leading-none mt-1 font-en">10</p>
           </div>
           <div class="text-center">
             <p class="text-[10px] font-bold text-slate-500 mb-0.5">الخصم</p>
@@ -2832,6 +2849,9 @@
       pruneFinishedReminders();
       renderStreak();
       hideDownloadHeroInApp();
+      battleLoadCustom();
+      battleSetSource('saved');
+      renderBattleCustomList();
       setTimeout(() => { try { initHero3D(); } catch (err) {} }, 300);
       setTimeout(checkStreakSaver, 4000);
     }
@@ -6678,7 +6698,7 @@
     const BATTLE_BROKER = 'wss://broker.hivemq.com:8884/mqtt';
     const BATTLE_TOPIC = 'knv/battle/';
     const BATTLE_ROUNDS = 8;
-    const BATTLE_ANSWER_MS = 9000;
+    const BATTLE_ANSWER_MS = 10000;
 
     const battle = {
       net: null,
@@ -6693,6 +6713,10 @@
       guestAnswer: null,
       timer: null,
       announce: null,
+      tickTimer: null,
+      secondsLeft: 0,
+      source: 'saved',
+      custom: [],
       live: false
     };
 
@@ -6748,8 +6772,90 @@
       return code;
     }
 
+    function battleLoadCustom() {
+      try {
+        const raw = localStorage.getItem('knv_battle_custom');
+        const list = raw ? JSON.parse(raw) : [];
+        battle.custom = Array.isArray(list) ? list.filter(w => w && w.en && w.ar) : [];
+      } catch (err) {
+        battle.custom = [];
+      }
+    }
+
+    function battleSaveCustom() {
+      try { localStorage.setItem('knv_battle_custom', JSON.stringify(battle.custom)); } catch (err) {}
+    }
+
+    function renderBattleCustomList() {
+      const box = document.getElementById('battle-custom-list');
+      if (!box) return;
+      box.innerHTML = '';
+      battle.custom.forEach((w, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#131020] border border-purple-500/20';
+        const label = document.createElement('span');
+        label.className = 'text-[11px] font-bold text-slate-200 truncate';
+        label.textContent = `${w.en} — ${w.ar}`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'shrink-0 text-[11px] font-black text-rose-400 px-1';
+        del.textContent = '×';
+        del.onclick = () => { battle.custom.splice(i, 1); battleSaveCustom(); renderBattleCustomList(); };
+        row.appendChild(label);
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }
+
+    function battleAddCustomWord() {
+      const enEl = document.getElementById('battle-word-en');
+      const arEl = document.getElementById('battle-word-ar');
+      const en = (enEl && enEl.value || '').trim();
+      const ar = (arEl && arEl.value || '').trim();
+      if (!en || !ar) {
+        battleError('اكتب الكلمة ومعناها.');
+        return;
+      }
+      if (battle.custom.some(w => w.en.toLowerCase() === en.toLowerCase())) {
+        battleError('الكلمة دي موجودة خلاص.');
+        return;
+      }
+      battleError('');
+      battle.custom.push({ en, ar });
+      battleSaveCustom();
+      renderBattleCustomList();
+      if (enEl) enEl.value = '';
+      if (arEl) arEl.value = '';
+      if (enEl) enEl.focus();
+    }
+
+    function battleSetSource(source) {
+      battle.source = source === 'custom' ? 'custom' : 'saved';
+      const savedBtn = document.getElementById('battle-src-saved');
+      const customBtn = document.getElementById('battle-src-custom');
+      const box = document.getElementById('battle-custom-box');
+
+      // Painted inline: the active state must never depend on a utility class landing.
+      const paint = (btn, active, label) => {
+        if (!btn) return;
+        btn.className = 'battle-src px-3 py-2.5 rounded-xl text-xs border transition';
+        btn.style.background = active ? 'linear-gradient(90deg,#a855f7,#c026d3)' : '#131020';
+        btn.style.color = active ? '#ffffff' : '#94a3b8';
+        btn.style.borderColor = active ? 'rgba(192,132,252,0.9)' : 'rgba(168,85,247,0.22)';
+        btn.style.fontWeight = active ? '900' : '700';
+        btn.textContent = (active ? '✓ ' : '') + label;
+      };
+
+      paint(savedBtn, battle.source === 'saved', 'كلماتي المحفوظة');
+      paint(customBtn, battle.source === 'custom', 'كلمات أكتبها بنفسي');
+      if (box) box.classList.toggle('hidden', battle.source !== 'custom');
+      battleError('');
+    }
+
     function buildBattleQuestions(count) {
-      const pool = (state.records || []).filter(r => r && r.en && r.ar && String(r.ar).trim().length > 0);
+      const pool = battle.source === 'custom'
+        ? battle.custom.map(w => ({ en: w.en, ar: w.ar }))
+        : (state.records || []).filter(r => r && r.en && r.ar && String(r.ar).trim().length > 0);
       if (pool.length < 4) return null;
 
       const picks = pool.slice().sort(() => Math.random() - 0.5);
@@ -6866,6 +6972,7 @@
 
     function battleLeave(silent) {
       battleStopAnnounce();
+      battleClearCountdown();
       if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
       if (battle.net) { try { battle.net.close(); } catch (e) {} }
       battle.net = null;
@@ -6950,6 +7057,39 @@
       battleRenderQuestion(battle.idx);
     }
 
+    function battleClearCountdown() {
+      if (battle.tickTimer) {
+        clearInterval(battle.tickTimer);
+        battle.tickTimer = null;
+      }
+    }
+
+    function battlePaintCountdown() {
+      const el = document.getElementById('battle-timer');
+      if (!el) return;
+      const n = Math.max(0, battle.secondsLeft);
+      el.textContent = String(n);
+      el.className = 'text-sm font-black leading-none mt-1 font-en ' +
+        (n <= 3 ? 'text-rose-400' : n <= 5 ? 'text-amber-300' : 'text-cyan-300');
+    }
+
+    function battleStartCountdown() {
+      battleClearCountdown();
+      battle.secondsLeft = Math.round(BATTLE_ANSWER_MS / 1000);
+      battlePaintCountdown();
+
+      battle.tickTimer = setInterval(() => {
+        battle.secondsLeft -= 1;
+        battlePaintCountdown();
+
+        if (battle.secondsLeft > 0) playTickSound(battle.secondsLeft <= 5);
+        else {
+          battleClearCountdown();
+          playTimeUpSound();
+        }
+      }, 1000);
+    }
+
     function battleRenderQuestion(i) {
       const q = battle.questions[i];
       if (!q) return;
@@ -6984,6 +7124,8 @@
         box.appendChild(btn);
       });
 
+      battleStartCountdown();
+
       if (battle.timer) clearTimeout(battle.timer);
       if (battle.role === 'host') {
         battle.timer = setTimeout(() => battleResolve(), BATTLE_ANSWER_MS);
@@ -6993,9 +7135,13 @@
     function battleAnswer(k) {
       if (battle.answered) return;
       battle.answered = true;
+      battleClearCountdown();
 
       const q = battle.questions[battle.idx];
       if (!q) return;
+
+      if (k === q.ok) playCorrectSound();
+      else playWrongSound();
 
       const box = document.getElementById('battle-choices');
       if (box) {
@@ -7021,6 +7167,7 @@
 
     function battleResolve() {
       if (battle.role !== 'host') return;
+      battleClearCountdown();
       if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
 
       const q = battle.questions[battle.idx];
@@ -7042,6 +7189,7 @@
     }
 
     function battleApplyResult(msg) {
+      battleClearCountdown();
       // The host already counted this round when it resolved it; the guest counts here.
       if (battle.role === 'guest') {
         if (msg.winner === 'host') battle.hostScore += 1;
@@ -7071,6 +7219,7 @@
     }
 
     function battleFinish() {
+      battleClearCountdown();
       if (battle.timer) { clearTimeout(battle.timer); battle.timer = null; }
       battleScreen('result');
 
@@ -9059,6 +9208,17 @@
       if (state.muted) return;
       playNote(196, 0, 0.18, 'triangle', 0.1, 150);
       playNote(146.83, 0.1, 0.24, 'triangle', 0.09, 110);
+    }
+
+    function playTickSound(urgent) {
+      if (state.muted) return;
+      playNote(urgent ? 1200 : 900, 0, 0.05, 'square', urgent ? 0.05 : 0.03);
+    }
+
+    function playTimeUpSound() {
+      if (state.muted) return;
+      playNote(320, 0, 0.18, 'sawtooth', 0.07, 180);
+      playNote(160, 0.14, 0.3, 'sawtooth', 0.06, 90);
     }
 
     function playTapSound() {
